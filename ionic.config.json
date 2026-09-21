@@ -1,0 +1,7 @@
+{
+  "name": "megamall-v1.1",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "react-vite"
+}

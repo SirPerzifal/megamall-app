@@ -1,0 +1,16 @@
+ion-checkbox {
+  --size: 24px;
+  --checkbox-background-checked: #358246;
+}
+
+ion-checkbox::part(container) {
+  border-radius: 6px;
+  border: 1px solid #666666;
+}
+
+.ion-register-button {
+  width: 85%;
+  --background: url("https://res.cloudinary.com/dyqsjhine/image/upload/v1692091625/megamall/login-btn-bg_yhd6jd.png")
+    no-repeat;
+  /* --background: url("https://res.cloudinary.com/dyqsjhine/image/upload/v1692180378/megamall/register-btn-bg_apatmu.png"); */
+}

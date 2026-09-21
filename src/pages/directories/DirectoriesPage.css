@@ -1,0 +1,36 @@
+.ion-categories-item {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+}
+
+ion-item .ion-item-detail{
+  --padding-start: 0;
+  --min-height: 32px;
+  --background: 'transparent';
+  --background-focused: 'transparent';
+  --background-hover: 'transparent';
+  /* display: block !important; */
+}
+
+.ion-category-input {
+  width: 100%;
+  justify-content: center;
+  padding: 5px 10px;
+}
+
+.ion-category-input::part(text), .ion-category-input::part(placeholder) {
+  color: #000;
+  margin: 0;
+  padding: 0;
+  opacity: 1;
+}
+
+.ion-category-input::part(label) {
+  color: #636363;
+  transform: none;
+  font-size: 14px;
+}
+
+ion-radio::part(container) {
+  margin-right: 10px;
+}

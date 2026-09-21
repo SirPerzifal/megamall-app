@@ -1,0 +1,7 @@
+.ion-refresh-qr {
+  --border-radius: 9999px;
+}
+
+.ion-profile-image::part(image) {
+  border-radius: 100%;
+}

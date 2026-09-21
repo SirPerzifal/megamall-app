@@ -1,0 +1,1310 @@
+.ion-apps-bg {
+  background-size: cover;
+  background-position: center;
+  margin: auto;
+  z-index: 1;
+  background-color: #fff;
+  --background: url("https://res.cloudinary.com/dyqsjhine/image/upload/v1692087785/megamall/app-bg.png") no-repeat;
+}
+
+.ion-remove-bg {
+  --background: transparent;
+  background: transparent;
+}
+
+.ion-membership-card {
+  position: absolute;
+  top: 80px;
+  z-index: 1;
+  margin-inline-start: 16px;
+  margin-inline-end: 16px;
+  min-width: calc(100% - 32px);
+}
+
+.ion-membership-card-badge {
+  background-image: url("https://res.cloudinary.com/dyqsjhine/image/upload/v1692675881/megamall/member-badge-bg_hham1t.png");
+  background-size: cover;
+  background-position: center;
+  z-index: 1;
+  background-color: #fff;
+}
+
+.ion-membership-card-qr-action-bg {
+  background-image: url("https://res.cloudinary.com/dyqsjhine/image/upload/v1692675881/megamall/member-badge-bg_hham1t.png");
+  background-size: cover;
+  background-position: left;
+  z-index: 1;
+  background-color: #fff;
+}
+
+.ion-page-header-lg {
+  height: 340px;
+  background-size: cover;
+  background-position: center;
+  margin: auto;
+  z-index: 1;
+  background-color: #fff;
+  /* background-image: url("https://res.cloudinary.com/dyqsjhine/image/upload/v1692180378/megamall/register-btn-bg_apatmu.png"); */
+}
+
+.ion-page-header {
+  height: 180px;
+  background-size: cover;
+  background-position: center;
+  margin: auto;
+  z-index: 1;
+  background-color: #fff;
+  /* background-image: url("https://res.cloudinary.com/dyqsjhine/image/upload/v1692180378/megamall/register-btn-bg_apatmu.png"); */
+}
+
+.ion-page-header-sm {
+  height: 150px;
+  background-size: cover;
+  background-position: center;
+  margin: auto;
+  z-index: 1;
+  background-color: #fff;
+  /* background-image: url("https://res.cloudinary.com/dyqsjhine/image/upload/v1692180378/megamall/register-btn-bg_apatmu.png"); */
+}
+
+.ion-page-header-sm-nobackground {
+  height: 150px;
+  background-size: cover;
+  background-position: center;
+  margin: auto;
+  z-index: 1;
+  background-color: #fff;
+}
+
+.ion-page-header-xs {
+  height: 100px;
+  background-size: cover;
+  background-position: center;
+  margin: auto;
+  z-index: 1;
+  background-color: #fff;
+  /* background-image: url("https://res.cloudinary.com/dyqsjhine/image/upload/v1692180378/megamall/register-btn-bg_apatmu.png"); */
+}
+
+.ion-category-input {
+  border: 1px solid #EBEBEB;
+  background: #FFF;
+  box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.15);
+}
+
+.ion-profile-input {
+  border: 1px solid #EBEBEB;
+  /* background: #FFF; */
+  /* box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.15); */
+}
+
+ion-input label {
+  color: #636363;
+  transform: none !important;
+  font-size: 14px;
+}
+
+.input-label-placement-floating.sc-ion-input-ios-h input.sc-ion-input-ios {
+  color: black;
+  font-size: 16px;
+}
+
+.ion-custom-input {
+  border: 1px solid #dcdcdc;
+  border-radius: 8px;
+  margin: 12px 0;
+  padding: 0 12px !important;
+}
+
+::-webkit-calendar-picker-indicator, ::-ms-reveal {
+  filter: invert(1);
+}
+/* ::-ms-reveal {
+  filter: invert(100%);
+} */
+
+ion-select {
+  width: 100%;
+  justify-content: center;
+  padding: 4px 12px;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-text-fill-color: black;
+  -webkit-background-clip: text !important;
+}
+
+ion-select::part(text), ion-select::part(placeholder) {
+  color: #000;
+  margin: 0;
+  padding: 0;
+}
+/* opacity: 1; */
+
+ion-select::part(label) {
+  color: #636363;
+  font-size: 14px;
+}
+
+.ion-truncate {
+  white-space: nowrap; 
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clear-background {
+  background-image: none;
+}
+
+/* Bg Color */
+.ion-bg-light {
+  background-color: #FFF;
+}
+
+.ion-bg-transparent {
+  background-color: transparent;
+}
+
+.ion-text-gray {
+  color: #5d5d5d;
+}
+
+.ion-text-light {
+  color: #FFF;
+}
+
+/* Font Size */
+.ion-text-xs {
+  font-size: 0.75rem;
+  /* 12px */
+  line-height: 1rem;
+  /* 16px */
+}
+
+.ion-text-sm {
+  font-size: 0.875rem;
+  /* 14px */
+  line-height: 1.25rem;
+  /* 20px */
+}
+
+.ion-text-base {
+  font-size: 1rem;
+  /* 16px */
+  line-height: 1.5rem;
+  /* 24px */
+}
+
+.ion-text-lg {
+  font-size: 1rem;
+  /* 16px */
+  line-height: 1.5rem;
+  /* 24px */
+}
+
+.ion-text-xl {
+  font-size: 1.25rem;
+  /* 20px */
+  line-height: 1.75rem;
+  /* 28px */
+}
+
+.ion-text-2xl {
+  font-size: 1.5rem;
+  /* 24px */
+  line-height: 2rem;
+  /* 32px */
+}
+
+.ion-text-3xl {
+  font-size: 1.875rem;
+  /* 30px */
+  line-height: 2.25rem;
+  /* 36px */
+}
+
+.ion-text-4xl {
+  font-size: 2.25rem;
+  /* 36px */
+  line-height: 2.5rem;
+  /* 40px */
+}
+
+.ion-text-5xl {
+  font-size: 3rem;
+  /* 48px */
+  line-height: 1;
+}
+
+/* Text Decoration */
+.ion-underline {
+  text-decoration: underline;
+}
+
+.ion-overline {
+  text-decoration: overline;
+}
+
+.ion-line-through {
+  text-decoration: line-through;
+}
+
+.ion-no-underline {
+  text-decoration: none;
+}
+
+/* Font Weight */
+.ion-font-thin {
+  font-weight: 100;
+}
+
+.ion-font-extralight {
+  font-weight: 200;
+}
+
+.ion-font-light {
+  font-weight: 300;
+}
+
+.ion-font-normal {
+  font-weight: 400;
+}
+
+.ion-font-medium {
+  font-weight: 500;
+}
+
+.ion-font-semibold {
+  font-weight: 600;
+}
+
+.ion-font-bold {
+  font-weight: 700;
+}
+
+.ion-font-extrabold {
+  font-weight: 800;
+}
+
+.ion-font-black {
+  font-weight: 900;
+}
+
+/* Margin */
+.ion-m-none {
+  margin: 0;
+}
+
+.ion-mb-none {
+  margin-bottom: 0;
+}
+
+.ion-m-auto {
+  margin: auto;
+}
+
+.ion-mx-auto {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.ion-my-auto {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.ion-m-1 {
+  margin: 0.25rem;
+  /* 4px */
+}
+
+.ion-my-1 {
+  margin-top: 0.25rem;
+  /* 4px */
+  margin-bottom: 0.25rem;
+  /* 4px */
+}
+
+.ion-mt-1 {
+  margin-top: 0.25rem;
+  /* 4px */
+}
+
+.ion-mb-1 {
+  margin-bottom: 0.25rem;
+  /* 4px */
+}
+
+.ion-mx-1 {
+  margin-left: 0.25rem;
+  /* 4px */
+  margin-right: 0.25rem;
+  /* 4px */
+}
+
+.ion-m-2 {
+  margin: 0.5rem;
+  /* 8px */
+}
+
+.ion-ms-2 {
+  margin-left: 0.5rem;
+  /* 8px */
+}
+
+.ion-my-2 {
+  margin-top: 0.5rem;
+  /* 8px */
+  margin-bottom: 0.5rem;
+  /* 8px */
+}
+
+.ion-mt-2 {
+  margin-top: 0.5rem;
+  /* 8px */
+}
+
+.ion-mb-2 {
+  margin-bottom: 0.5rem;
+  /* 8px */
+}
+
+.ion-mx-2 {
+  margin-left: 0.5rem;
+  /* 8px */
+  margin-right: 0.5rem;
+  /* 8px */
+}
+
+.ion-m-3 {
+  margin: 0.75rem;
+  /* 12px */
+}
+
+.ion-my-3 {
+  margin-top: 0.75rem;
+  /* 12px */
+  margin-bottom: 0.75rem;
+  /* 12px */
+}
+
+.ion-mt-3 {
+  margin-top: 0.75rem;
+  /* 12px */
+}
+
+.ion-mb-3 {
+  margin-bottom: 0.75rem;
+  /* 12px */
+}
+
+.ion-mx-3 {
+  margin-left: 0.75rem;
+  /* 12px */
+  margin-right: 0.75rem;
+  /* 12px */
+}
+
+.ion-m-4 {
+  margin: 1rem;
+  /* 16px */
+}
+
+.ion-my-4 {
+  margin-top: 1rem;
+  /* 16px */
+  margin-bottom: 1rem;
+  /* 16px */
+}
+
+.ion-mt-4 {
+  margin-top: 1rem;
+  /* 16px */
+}
+
+.ion-mb-4 {
+  margin-bottom: 1rem;
+  /* 16px */
+}
+
+.ion-ms-4 {
+  margin-left: 1rem;
+  /* 16px */
+}
+
+.ion-mx-4 {
+  margin-left: 1rem;
+  /* 16px */
+  margin-right: 1rem;
+  /* 16px */
+}
+
+.ion-m-5 {
+  margin: 1.25rem;
+  /* 20px */
+}
+
+.ion-my-5 {
+  margin-top: 1.25rem;
+  /* 20px */
+  margin-bottom: 1.25rem;
+  /* 20px */
+}
+
+.ion-mt-5 {
+  margin-top: 1.25rem;
+  /* 20px */
+}
+
+.ion-mb-5 {
+  margin-bottom: 1.25rem;
+  /* 20px */
+}
+
+.ion-mx-5 {
+  margin-left: 1.25rem;
+  /* 20px */
+  margin-right: 1.25rem;
+  /* 20px */
+}
+
+.ion-m-6 {
+  margin: 1.5rem;
+  /* 24px */
+}
+
+.ion-my-6 {
+  margin-top: 1.5rem;
+  /* 24px */
+  margin-bottom: 1.5rem;
+  /* 24px */
+}
+
+.ion-mt-6 {
+  margin-top: 1.5rem;
+  /* 24px */
+}
+
+.ion-mb-6 {
+  margin-bottom: 1.5rem;
+  /* 24px */
+}
+
+.ion-ms-6 {
+  margin-left: 1.5rem;
+  /* 24px */
+}
+
+.ion-mx-6 {
+  margin-left: 1.5rem;
+  /* 24px */
+  margin-right: 1.5rem;
+  /* 24px */
+}
+
+.ion-m-7 {
+  margin: 1.75rem;
+  /* 28px */
+}
+
+.ion-my-7 {
+  margin-top: 1.75rem;
+  /* 28px */
+  margin-bottom: 1.75rem;
+  /* 28px */
+}
+
+.ion-mt-7 {
+  margin-top: 1.75rem;
+  /* 28px */
+}
+
+.ion-mb-7 {
+  margin-bottom: 1.75rem;
+  /* 28px */
+}
+
+.ion-mx-7 {
+  margin-left: 1.75rem;
+  /* 28px */
+  margin-right: 1.75rem;
+  /* 28px */
+}
+
+.ion-8 {
+  margin: 2rem;
+  /* 32px */
+}
+
+.ion-my-8 {
+  margin-top: 2rem;
+  /* 32px */
+  margin-bottom: 2rem;
+  /* 32px */
+}
+
+.ion-mt-8 {
+  margin-top: 2rem;
+  /* 32px */
+}
+
+.ion-mb-8 {
+  margin-bottom: 2rem;
+  /* 32px */
+}
+
+.ion-mx-8 {
+  margin-left: 2rem;
+  /* 32px */
+  margin-right: 2rem;
+  /* 32px */
+}
+
+.ion-9 {
+  margin: 2.25rem;
+  /* 36px */
+}
+
+.ion-my-9 {
+  margin-top: 2.25rem;
+  /* 36px */
+  margin-bottom: 2.25rem;
+  /* 36px */
+}
+
+.ion-mt-9 {
+  margin-top: 2.25rem;
+  /* 36px */
+}
+
+.ion-mb-9 {
+  margin-bottom: 2.25rem;
+  /* 36px */
+}
+
+.ion-mx-9 {
+  margin-left: 2.25rem;
+  /* 36px */
+  margin-right: 2.25rem;
+  /* 36px */
+}
+
+.ion-10 {
+  margin: 2.5rem;
+  /* 40px */
+}
+
+.ion-my-10 {
+  margin-top: 2.5rem;
+  /* 40px */
+  margin-bottom: 2.5rem;
+  /* 40px */
+}
+
+.ion-mt-10 {
+  margin-top: 2.5rem;
+  /* 40px */
+}
+
+.ion-mb-10 {
+  margin-bottom: 2.5rem;
+  /* 40px */
+}
+
+.ion-mx-10 {
+  margin-left: 2.5rem;
+  /* 40px */
+  margin-right: 2.5rem;
+  /* 40px */
+}
+
+.ion-16 {
+  margin: 4rem;
+  /* 64px */
+}
+
+.ion-my-16 {
+  margin-top: 4rem;
+  /* 64px */
+  margin-bottom: 4rem;
+  /* 64px */
+}
+
+.ion-mt-16 {
+  margin-top: 4rem;
+  /* 64px */
+}
+
+.ion-mb-16 {
+  margin-bottom: 4rem;
+  /* 64px */
+}
+
+.ion-mx-16 {
+  margin-left: 4rem;
+  /* 64px */
+  margin-right: 4rem;
+  /* 64px */
+}
+
+.ion-20 {
+  margin: 5rem;
+  /* 80px */
+}
+
+.ion-my-20 {
+  margin-top: 5rem;
+  /* 80px */
+  margin-bottom: 5rem;
+  /* 80px */
+}
+
+.ion-mt-20 {
+  margin-top: 5rem;
+  /* 80px */
+}
+
+.ion-mb-20 {
+  margin-bottom: 5rem;
+  /* 80px */
+}
+
+.ion-mx-20 {
+  margin-left: 5rem;
+  /* 80px */
+  margin-right: 5rem;
+  /* 80px */
+}
+
+.ion-24 {
+  margin: 6rem;
+  /* 96px */
+}
+
+.ion-my-24 {
+  margin-top: 6rem;
+  /* 96px */
+  margin-bottom: 6rem;
+  /* 96px */
+}
+
+.ion-mt-24 {
+  margin-top: 6rem;
+  /* 96px */
+}
+
+.ion-mb-24 {
+  margin-bottom: 6rem;
+  /* 96px */
+}
+
+.ion-mx-24 {
+  margin-left: 6rem;
+  /* 96px */
+  margin-right: 6rem;
+  /* 96px */
+}
+
+.ion-32 {
+  margin: 8rem;
+  /* 128px */
+}
+
+.ion-my-32 {
+  margin-top: 8rem;
+  /* 128px */
+  margin-bottom: 8rem;
+  /* 128px */
+}
+
+.ion-mt-32 {
+  margin-top: 8rem;
+  /* 128px */
+}
+
+.ion-mb-32 {
+  margin-bottom: 8rem;
+  /* 128px */
+}
+
+.ion-mx-32 {
+  margin-left: 8rem;
+  /* 128px */
+  margin-right: 8rem;
+  /* 128px */
+}
+
+/* Padding */
+.ion-p-none {
+  padding: 0;
+}
+
+.ion-pe-none {
+  padding-right: 0;
+}
+
+.ion-p-auto {
+  padding: auto;
+}
+
+.ion-px-auto {
+  padding-left: auto;
+  padding-right: auto;
+}
+
+.ion-py-auto {
+  padding-top: auto;
+  padding-bottom: auto;
+}
+
+.ion-p-1 {
+  padding: 0.25rem;
+  /* 4px */
+}
+
+.ion-py-1 {
+  padding-top: 0.25rem;
+  /* 4px */
+  padding-bottom: 0.25rem;
+  /* 4px */
+}
+
+.ion-pb-1 {
+  padding-bottom: 0.25rem;
+  /* 4px */
+}
+
+.ion-pe-1 {
+  padding-right: 0.25rem;
+  /* 4px */
+}
+
+.ion-ps-1 {
+  padding-left: 0.25rem;
+  /* 4px */
+}
+
+.ion-p-2 {
+  padding: 0.5rem;
+  /* 8px */
+}
+
+.ion-py-2 {
+  padding-top: 0.5rem;
+  /* 8px */
+  padding-bottom: 0.5rem;
+  /* 8px */
+}
+
+.ion-px-2 {
+  padding-left: 0.5rem;
+  /* 8px */
+  padding-right: 0.5rem;
+  /* 8px */
+}
+
+.ion-pb-2 {
+  padding-bottom: 0.5rem;
+  /* 8px */
+}
+
+.ion-pe-2 {
+  padding-right: 0.5rem;
+  /* 8px */
+}
+
+.ion-ps-2 {
+  padding-left: 0.5rem;
+  /* 8px */
+}
+
+.ion-p-3 {
+  padding: 0.75rem;
+  /* 12px */
+}
+
+.ion-py-3 {
+  padding-top: 0.75rem;
+  /* 12px */
+  padding-bottom: 0.75rem;
+  /* 12px */
+}
+
+.ion-px-3 {
+  padding-left: 0.75rem;
+  /* 12px */
+  padding-right: 0.75rem;
+  /* 12px */
+}
+
+.ion-pe-3 {
+  padding-right: 0.75rem;
+  /* 12px */
+}
+
+.ion-ps-3 {
+  padding-left: 0.75rem;
+  /* 12px */
+}
+
+.ion-p-4 {
+  padding: 1rem;
+  /* 16px */
+}
+
+.ion-py-4 {
+  padding-top: 1rem;
+  /* 16px */
+  padding-bottom: 1rem;
+  /* 16px */
+}
+
+.ion-px-4 {
+  padding-left: 1rem;
+  /* 16px */
+  padding-right: 1rem;
+  /* 16px */
+}
+
+.ion-pe-4 {
+  padding-right: 1rem;
+  /* 16px */
+}
+
+.ion-ps-4 {
+  padding-left: 1rem;
+  /* 16px */
+}
+
+.ion-pt-4 {
+  padding-top: 1rem;
+  /* 16px */
+}
+
+.ion-pb-4 {
+  padding-bottom: 1rem;
+  /* 16px */
+}
+
+.ion-p-8 {
+  padding: 2rem;
+  /* 32px */
+}
+
+.ion-py-8 {
+  padding-top: 2rem;
+  /* 32px */
+  padding-bottom: 2rem;
+  /* 32px */
+}
+
+.ion-px-8 {
+  padding-left: 2rem;
+  /* 32px */
+  padding-right: 2rem;
+  /* 32px */
+}
+
+.ion-pe-8 {
+  padding-right: 2rem;
+  /* 32px */
+}
+
+.ion-ps-8 {
+  padding-left: 2rem;
+  /* 32px */
+}
+
+.ion-pt-8 {
+  padding-top: 2rem;
+  /* 32px */
+}
+
+.ion-pb-8 {
+  padding-bottom: 2rem;
+  /* 32px */
+}
+
+.ion-p-16 {
+  padding: 4rem;
+  /* 64px */
+}
+
+.ion-py-16 {
+  padding-top: 4rem;
+  /* 64px */
+  padding-bottom: 4rem;
+  /* 64px */
+}
+
+.ion-px-16 {
+  padding-left: 4rem;
+  /* 64px */
+  padding-right: 4rem;
+  /* 64px */
+}
+
+.ion-pe-16 {
+  padding-right: 4rem;
+  /* 64px */
+}
+
+.ion-ps-16 {
+  padding-left: 4rem;
+  /* 64px */
+}
+
+.ion-pt-16 {
+  padding-top: 4rem;
+  /* 64px */
+}
+
+.ion-pb-16 {
+  padding-bottom: 4rem;
+  /* 64px */
+}
+
+/* Position */
+.ion-position-static {
+  position: static;
+}
+
+.ion-position-fixed {
+  position: fixed;
+}
+
+.ion-position-absolute {
+  position: absolute;
+}
+
+.ion-position-relative {
+  position: relative;
+}
+
+.ion-position-sticky {
+  position: sticky;
+}
+
+/* Width */
+.ion-w-auto {
+  width: auto;
+}
+
+.ion-w-full {
+  width: 100%;
+}
+
+.ion-w-screen {
+  width: 100vw;
+}
+
+.ion-w-1 {
+  width: 0.25rem;
+  /* 4px */
+}
+
+.ion-w-2 {
+  width: 0.5rem;
+  /* 8px */
+}
+
+.ion-w-3 {
+  width: 0.75rem;
+  /* 12px */
+}
+
+.ion-w-4 {
+  width: 1rem;
+  /* 16px */
+}
+
+.ion-w-5 {
+  width: 1.25rem;
+  /* 20px */
+}
+
+.ion-w-6 {
+  width: 1.5rem;
+  /* 24px */
+}
+
+.ion-w-7 {
+  width: 1.75rem;
+  /* 28px */
+}
+
+.ion-w-8 {
+  width: 2rem;
+  /* 32px */
+}
+
+.ion-w-9 {
+  width: 2.25rem;
+  /* 36px */
+}
+
+.ion-w-10 {
+  width: 2.25rem;
+  /* 36px */
+}
+
+.ion-w-14 {
+  width: 3.25rem;
+  /* 56px */
+}
+
+.ion-w-20 {
+  width: 5rem;
+  /* 80px */
+}
+
+.ion-w-24 {
+  width: 6rem;
+  /* 96px */
+}
+
+.ion-w-28 {
+  width: 7rem;
+  /* 112px */
+}
+
+.ion-w-32 {
+  width: 8rem;
+  /* 128px */
+}
+
+.ion-w-36 {
+  width: 9rem;
+  /* 144px */
+}
+
+.ion-w-40 {
+  width: 10rem;
+  /* 160px */
+}
+
+.ion-w-60 {
+  width: 15rem;
+  /* 240px */
+}
+
+.ion-w-1-4 {
+  width: 25%;
+}
+
+.ion-w-1-3 {
+  width: 75%;
+}
+
+.ion-w-1-2 {
+  width: 50%;
+}
+
+/* Height */
+.ion-h-0 {
+  height: 0;
+}
+
+.ion-h-1 {
+  height: 0.25rem;
+  /* 4px */
+}
+
+.ion-h-2 {
+  height: 0.5rem;
+  /* 8px */
+}
+
+.ion-h-3 {
+  height: 0.75rem;
+  /* 12px */
+}
+
+.ion-h-4 {
+  height: 1rem;
+  /* 16px */
+}
+
+.ion-h-5 {
+  height: 1.25rem;
+  /* 20px */
+}
+
+.ion-h-6 {
+  height: 1.5rem;
+  /* 24px */
+}
+
+.ion-h-7 {
+  height: 1.75rem;
+  /* 28px */
+}
+
+.ion-h-8 {
+  height: 2rem;
+  /* 32px */
+}
+
+.ion-h-9 {
+  height: 2.25rem;
+  /* 36px */
+}
+
+.ion-h-10 {
+  height: 2.5rem;
+  /* 40px */
+}
+
+.ion-h-12 {
+  height: 3rem; /* 48px */
+}
+
+.ion-h-20 {
+  height: 5rem;
+  /* 80px */
+}
+
+.ion-h-24 {
+  height: 6rem;
+  /* 96px */
+}
+
+.ion-h-28 {
+  height: 7rem;
+  /* 112px */
+}
+
+.ion-h-32 {
+  height: 8rem;
+  /* 128px */
+}
+
+.ion-h-36 {
+  height: 9rem;
+  /* 144px */
+}
+
+.ion-h-40 {
+  height: 10rem;
+  /* 160px */
+}
+
+.ion-h-60 {
+  height: 15rem;
+  /* 240px */
+}
+
+.ion-h-auto {
+  height: auto;
+}
+
+.ion-h-full {
+  height: 100%;
+}
+
+.ion-h-screen {
+  height: 100vh;
+}
+
+/* Border */
+.ion-border {
+  border: 1px solid #000;
+}
+
+.ion-coupon-border {
+  border: 1px solid #3aae58;
+  box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.15);
+}
+
+/* Border Radius */
+
+.ion-rounded-none {
+  border-radius: 0px;
+}
+
+.ion-rounded-sm {
+  border-radius: 0.125rem;
+  /* 2px */
+}
+
+.ion-rounded {
+  border-radius: 0.25rem;
+  /* 4px */
+}
+
+.ion-rounded-md {
+  border-radius: 0.375rem;
+  /* 6px */
+}
+
+.ion-rounded-lg {
+  border-radius: 0.5rem;
+  /* 8px */
+}
+
+.ion-rounded-xl {
+  border-radius: 0.75rem;
+  /* 12px */
+}
+
+.ion-rounded-2xl {
+  border-radius: 1rem;
+  /* 16px */
+}
+
+.ion-rounded-3xl {
+  border-radius: 1.5rem;
+  /* 24px */
+}
+
+.ion-rounded-full {
+  border-radius: 9999px;
+}
+
+/* Display */
+.ion-display-none {
+  display: none;
+}
+
+.ion-flex {
+  display: flex;
+}
+
+.ion-flex-column {
+  flex-direction: column;
+}
+
+.ion-block {
+  display: block;
+}
+
+.ion-inline {
+  display: inline;
+}
+
+.ion-inline-block {
+  display: inline-block;
+}
+
+/* Gap */
+.ion-gap-0 {
+  gap: 0px;
+}
+
+.ion-gap-1 {
+  gap: 0.25rem;
+  /* 4px */
+}
+
+.ion-gap-2 {
+  gap: 0.5rem;
+  /* 8px */
+}
+
+.ion-gap-3 {
+  gap: 0.75rem;
+  /* 12px */
+}

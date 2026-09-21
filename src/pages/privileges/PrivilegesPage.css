@@ -1,0 +1,27 @@
+.ion-bg-searchbar {
+  box-shadow: 0px 1px 4px 1px rgba(0, 0, 0, 0.12);
+}
+
+ion-searchbar ion-icon {
+  right: 16px !important;
+  left: auto !important;
+}
+
+.searchbar-input {
+  padding: 10px !important;
+}
+
+ion-refresher ion-refresher-content {
+  background: #fff;
+  /* --color:#FFF!important; */
+}
+
+ion-content {
+  background-color: #fff;
+}
+
+/* .inner-scroll.scroll-y {
+	z-index: 2;
+} */
+
+/* .searchbar-search-icon { display:none; width:0; height:0; } */

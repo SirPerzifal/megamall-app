@@ -1,0 +1,212 @@
+import {
+    IonBackButton,
+    IonBadge,
+    IonButton,
+    IonCheckbox,
+    IonCol,
+    IonContent,
+    IonFooter,
+    IonGrid,
+    IonHeader,
+    IonIcon,
+    IonImg,
+    IonInput,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonPage,
+    IonRouterLink,
+    IonRow,
+    IonSegment,
+    IonSegmentButton,
+    IonText,
+    IonTitle,
+    IonToolbar,
+    useIonViewWillEnter,
+} from "@ionic/react";
+import "./RedeemPointDetailPage.css";
+import { SyntheticEvent, useState } from "react";
+import useHideIonTabBar from "../../hooks/UserHideIonTabBar";
+import { arrowBackCircleOutline, chevronBackOutline, mailOpenOutline, mailOutline, mailUnread, mailUnreadOutline, optionsOutline, pieChart } from "ionicons/icons";
+import { postRequest } from "../../service/axios-api";
+import useStorage from "../../hooks/useStorage";
+import { RouteComponentProps } from "react-router";
+import { useParams } from 'react-router';
+
+interface IRedeemPoint {
+    id: number
+    title: string
+    point: string
+    date_validity: string
+    image: string
+    details: string
+    message: string
+    terms_and_conditions: string
+    other_info: string
+}
+
+const RedeemPointDetailPage: React.FC = () => {
+    useHideIonTabBar();
+    const { id } = useParams<{ id: string }>();
+
+    const { StorageAccessToken, StorageUser } = useStorage
+    const [pointItems, setPointItems] = useState<IRedeemPoint>()
+    const [isLoading, setIsLoading] = useState<boolean>(false)
+    const [isDetails, setIsDetails] = useState<boolean>(true);
+    const [isTerms, setIsTerms] = useState<boolean>(false);
+    const [isOther, setIsOther] = useState<boolean>(false);
+
+    const getPointItemsDetail = async (token: string, uid: number) => {
+        try {
+            const data = {
+                access_token: token,
+                uid: uid
+            }
+            const res = await postRequest(`/point-redemption/${id}`, data)
+            setPointItems(res?.data?.result)
+            // setNotification(res?.data?.result)
+        } catch (err: any) {
+            console.log(err)
+        }
+    }
+
+    useIonViewWillEnter(async () => {
+        setIsLoading(true)
+
+        const token = await StorageAccessToken()
+        const uid = await StorageUser()
+        getPointItemsDetail(token, uid)
+    });
+
+    const handleClick = (e: SyntheticEvent, tabs: string) => {
+        e.preventDefault();
+        if (tabs && tabs === "details") {
+            setIsDetails(true)
+            setIsTerms(false)
+            setIsOther(false)
+        } else if (tabs && tabs === "terms") {
+            setIsTerms(true)
+            setIsDetails(false)
+            setIsOther(false)
+        } else {
+            setIsOther(true)
+            setIsDetails(false)
+            setIsTerms(false)
+        }
+        // history.go(1)
+        // history.replace("/home")
+    };
+
+
+    return (
+        <IonPage>
+            <IonHeader className="">
+                <IonGrid style={{ paddingTop: "40px" }} className="ion-page-header-xs">
+                    <IonBackButton
+                        color="light"
+                        className="ion-position-absolute ion-mx-3 ion-text-xl"
+                        text=""
+                    />
+                    <IonRow className="ion-justify-content-center ion-align-items-center">
+                        <h1 style={{ margin: "0", lineHeight: 1 }}>
+                            <IonText className="ion-text-uppercase ion-text-3xl ion-font-semibold">
+                                redeem points
+                            </IonText>
+                        </h1>
+                    </IonRow>
+                </IonGrid>
+                <IonRow className="ion-bg-light ion-w-full ion-px-4">
+                    {pointItems?.image && (
+                        <IonImg
+                            src={`data:/image/jpeg;base64,${pointItems?.image}`}
+                            alt={`${pointItems?.title} Point Items Image`}
+                            className="ion-w-full ion-my-2 ion-w-auto"
+                            onIonImgDidLoad={(e: any) => e.target.classList.add('show')}
+                        />
+                    )}
+                    <IonText className="ion-text-sm ion-text-start" color="primary">
+                        <p className="ion-m-none ion-font-bold ion-text-xl" color="primary">{pointItems?.point}</p>
+                        <p className="ion-m-none ion-font-semibold ion-text-2xl" style={{ color: "#000" }}>{pointItems?.title}</p>
+                        <p className="ion-m-none ion-font-medium ion-mt-1 ion-text-md ion-text-gray" style={{ lineHeight: "10px" }}>
+                            Valid until: {pointItems?.date_validity}
+                        </p>
+                    </IonText>
+                    <hr color="light" className="ion-w-full" />
+                </IonRow>
+                <IonRow className="ion-bg-light ion-w-full ion-px-4">
+                    <IonSegment value={isDetails ? "details" : isTerms ? "terms" : "other"}>
+                        <IonSegmentButton
+                            value="details"
+                            onClick={(e) => {
+                                handleClick(e, "details");
+                            }}
+                        >
+                            <IonLabel
+                                className="ion-text-uppercase"
+                                style={{ color: "#358246" }}
+                            >
+                                Details
+                            </IonLabel>
+                        </IonSegmentButton>
+                        <IonSegmentButton
+                            value="terms"
+                            onClick={(e) => {
+                                handleClick(e, "terms");
+                            }}
+                        >
+                            <IonLabel
+                                className="ion-text-uppercase"
+                                style={{ color: "#358246" }}
+                            >
+                                T&C
+                            </IonLabel>
+                        </IonSegmentButton>
+                        <IonSegmentButton
+                            value="other"
+                            onClick={(e) => {
+                                handleClick(e, "other");
+                            }}
+                        >
+                            <IonLabel
+                                className="ion-text-uppercase"
+                                style={{ color: "#358246" }}
+                            >
+                                Other Info
+                            </IonLabel>
+                        </IonSegmentButton>
+                    </IonSegment>
+                </IonRow>
+            </IonHeader>
+            <IonContent fullscreen className="ion-padding-horizontal ion-apps-bg">
+                <IonGrid>
+                    {isDetails && (
+                        pointItems?.details !== undefined && (
+                            <IonText className="ion-text-sm ion-text-start">
+                                <div dangerouslySetInnerHTML={{ __html: pointItems?.details }}></div>
+                            </IonText>
+                        )
+                    )}
+
+                    {isTerms && (
+                        pointItems?.terms_and_conditions !== undefined && (
+                            <IonText className="ion-text-sm ion-text-start">
+                                <div dangerouslySetInnerHTML={{ __html: pointItems?.terms_and_conditions }}></div>
+                            </IonText>
+                        )
+                    )}
+
+                    {isOther && (
+                        pointItems?.other_info !== undefined && (
+                            <IonText className="ion-text-sm ion-text-start">
+                                <div dangerouslySetInnerHTML={{ __html: pointItems?.other_info }}></div>
+                            </IonText>
+                        )
+                    )}
+
+                </IonGrid>
+            </IonContent>
+        </IonPage>
+    );
+};
+
+export default RedeemPointDetailPage;

@@ -1,0 +1,54 @@
+.cta-button {
+  position: absolute;
+  z-index: 999;
+  margin-bottom: 50px;
+  border-radius: 50%;
+  padding: 20px 10px;
+  color: #fff;
+  --background: url("https://res.cloudinary.com/dyqsjhine/image/upload/v1692091625/megamall/login-btn-bg_yhd6jd.png");
+}
+
+body.backdrop-no-scroll {
+  overflow: scroll;
+}
+
+.ion-custom-tab {
+  --background: #FFF;
+  --background-focused: #FFF;
+  fill: #FFF;
+  filter: drop-shadow(0px -2px 3px rgba(0, 0, 0, 0.15));
+  /* background-color: #FFF; */
+  height: 80px;
+}
+
+ion-tab-button {
+  justify-content: start;
+  margin-top: 24px;
+}
+
+/* ion-tab-bar {
+  align-items: normal;
+} */
+
+ion-fab-button {
+  background-size: contain;
+  /* background-position: center; */
+  margin: auto;
+  /* background: url(<path-to-image>), lightgray -171.811px -414.7px / 335.063% 738.975% no-repeat; */
+  --background: url("https://res.cloudinary.com/dyqsjhine/image/upload/v1692948880/megamall/qr-bg_pblu3z.png");
+  --background-hover: url("https://res.cloudinary.com/dyqsjhine/image/upload/v1692948880/megamall/qr-bg_pblu3z.png");
+  --background-activated: url("https://res.cloudinary.com/dyqsjhine/image/upload/v1692948880/megamall/qr-bg_pblu3z.png");
+  --border-radius: 24px;
+  --box-shadow: 0px 1px 2px 0px rgba(0, 0, 0, 0.3),
+    0px 1px 3px 1px rgba(0, 0, 0, 0.15);
+  --color: #fff;
+  margin-bottom: 30px;
+  /* width: 100%;
+  height: 100%; */
+  margin-inline-start: -14px;
+  width: 80px;
+  height: 80px;
+  /* width: calc(56px + 24px);
+  height: calc(56px + 24px); */
+  --border-radius: 100%;
+}

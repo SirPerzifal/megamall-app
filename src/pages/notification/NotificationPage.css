@@ -1,0 +1,10 @@
+ion-item {
+    /* padding-inline-end: 0; */
+    /* --padding-end: 0px; */
+    /* --inner-padding-end: 0px; */
+}
+
+
+.ion-unread-notification {
+    --background: var(--ion-item-background, var(--ion-background-color, #AADFB8));
+}
