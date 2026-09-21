@@ -140,8 +140,8 @@ const ProfileCard: React.FC<ProfileCardProps> = ({ page, user, isLoading }) => {
           {(imageSrc !== '' && imageSrc !== undefined) || user.image ? (
             <IonImg
               // src="https://res.cloudinary.com/dyqsjhine/image/upload/v1692273375/megamall/kfc-img.png"
-              // src={`data:/image/jpeg;base64,${imageSrc}`}
-              src={user.image ? `data:/image/jpeg;base64,${user.image}` : `data:/image/jpeg;base64,${imageSrc}`}
+              // src={`data:image/jpeg;base64,${imageSrc}`}
+              src={user.image ? `data:image/jpeg;base64,${user.image}` : `data:image/jpeg;base64,${imageSrc}`}
               alt={`Profile Image`}
               style={{ paddingLeft: "10px"}}
               className="ion-profile-image"

@@ -315,7 +315,7 @@ const DirectoriesDetailPage: React.FC = () => {
                     <IonCol size="3">
                       {value?.image && (
                         <IonImg
-                          src={`data:/image/jpeg;base64,${value?.image}`}
+                          src={`data:image/jpeg;base64,${value?.image}`}
                           alt={`${value?.name} Image`}
                           className="ion-w-1-3 ion-h-full"
                           onIonImgDidLoad={(e: any) => e.target.classList.add('show')}

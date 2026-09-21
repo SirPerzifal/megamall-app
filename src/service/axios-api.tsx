@@ -11,23 +11,48 @@ const axiosClient = axios.create({
     withCredentials: false
 });
 
-axiosClient.interceptors.response.use(function (response) {
-    //Dispatch any action on success
-    return response;
-}, function (error) {
-    if (error?.response?.status === 401) {
-        console.log(error, 'check error api here')
-        try {
-            const token = AccessToken()
-                .then(data => {console.log(data, 'check data here')})
-                .catch(err => {console.log(err, 'check error here')})
-            return token
-        } catch (error) {
-            console.log(error, 'error in here?')
+axiosClient.interceptors.response.use(
+    function (response) {
+        //Dispatch any action on success
+        return response;
+    },
+    async function (error) {
+        const originalRequest = error?.config;
+        // Do not intercept auth endpoints to ensure callers receive the actual 401 error message
+        const isAuthEndpoint =
+            originalRequest?.url?.includes('/login') ||
+            originalRequest?.url?.includes('/change-password') ||
+            originalRequest?.url?.includes('/access-token');
+
+        if (error?.response?.status === 401 && !originalRequest?._retry && !isAuthEndpoint) {
+            originalRequest._retry = true;
+            try {
+                const newToken = await AccessToken();
+                if (newToken) {
+                    if (originalRequest.data && typeof originalRequest.data === 'string') {
+                        try {
+                            const parsed = JSON.parse(originalRequest.data);
+                            if (parsed.access_token) {
+                                parsed.access_token = newToken;
+                                originalRequest.data = JSON.stringify(parsed);
+                            }
+                        } catch (e) {
+                            // ignore json parse error
+                        }
+                    } else if (originalRequest.data && typeof originalRequest.data === 'object') {
+                        if (originalRequest.data.access_token) {
+                            originalRequest.data.access_token = newToken;
+                        }
+                    }
+                    return axiosClient(originalRequest);
+                }
+            } catch (err) {
+                console.log(err, 'failed to refresh token on 401');
+            }
         }
+        return Promise.reject(error);
     }
-    return Promise.reject(error);
-});
+);
 
 export async function getRequest(URL: string) {
     const response = await axiosClient.get(`${URL}`);

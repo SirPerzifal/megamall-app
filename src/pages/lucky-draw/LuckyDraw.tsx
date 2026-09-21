@@ -145,7 +145,7 @@ const LuckyDrawPage: React.FC = () => {
     return (
         <IonPage>
             <IonHeader className="">
-                <IonGrid style={{ paddingTop: "40px", backgroundImage: `url(data:/image/jpeg;base64,${headerSrc})` }} className="ion-page-header-xs">
+                <IonGrid style={{ paddingTop: "40px", backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` }} className="ion-page-header-xs">
                     <IonBackButton
                         color="light"
                         className="ion-position-absolute ion-mx-3"

@@ -118,7 +118,7 @@ const RedeemPointDetailPage: React.FC = () => {
                 <IonRow className="ion-bg-light ion-w-full ion-px-4">
                     {pointItems?.image && (
                         <IonImg
-                            src={`data:/image/jpeg;base64,${pointItems?.image}`}
+                            src={`data:image/jpeg;base64,${pointItems?.image}`}
                             alt={`${pointItems?.title} Point Items Image`}
                             className="ion-w-full ion-my-2 ion-w-auto"
                             onIonImgDidLoad={(e: any) => e.target.classList.add('show')}

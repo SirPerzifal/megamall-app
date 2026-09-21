@@ -160,7 +160,7 @@ const ProfilePage: React.FC = () => {
   return (
     <IonPage>
       <IonHeader className="ion-header">
-        <IonRow class="ion-page-header ion-justify-content-center ion-align-items-start" style={{ backgroundImage: `url(data:/image/jpeg;base64,${headerSrc})` }}>
+        <IonRow class="ion-page-header ion-justify-content-center ion-align-items-start" style={{ backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` }}>
           <IonText className="ion-text-uppercase ion-font-bold ion-text-2xl ion-margin-horizontal ion-mt-10 ion-text-light">
             profile menu
           </IonText>

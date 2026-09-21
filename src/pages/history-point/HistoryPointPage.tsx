@@ -195,7 +195,7 @@ const HistoryPointPage: React.FC = () => {
     return (
         <IonPage>
             <IonHeader className="ion-header">
-                <IonRow class="ion-page-header-lg ion-justify-content-center ion-align-items-start" style={{ backgroundImage: `url(data:/image/jpeg;base64,${headerSrc})` }}>
+                <IonRow class="ion-page-header-lg ion-justify-content-center ion-align-items-start" style={{ backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` }}>
                     <IonRow className="ion-w-full ion-position-relative ion-justify-content-center">
                         <IonBackButton
                             color="light"

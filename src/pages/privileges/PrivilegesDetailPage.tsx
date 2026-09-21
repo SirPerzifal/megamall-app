@@ -123,7 +123,7 @@ const PrivilegesDetailPage: React.FC = () => {
     return (
         <IonPage>
             <IonHeader className="">
-                <IonGrid style={{ paddingTop: "40px", backgroundImage: `url(data:/image/jpeg;base64,${headerSrc})` }} className="ion-page-header-xs">
+                <IonGrid style={{ paddingTop: "40px", backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` }} className="ion-page-header-xs">
                     <IonBackButton
                         color="light"
                         className="ion-position-absolute ion-mx-3 ion-text-xl"
@@ -140,7 +140,7 @@ const PrivilegesDetailPage: React.FC = () => {
                 <IonRow className="ion-bg-light ion-w-full ion-px-4">
                     {privileges?.image && (
                         <IonImg
-                            src={`data:/image/jpeg;base64,${privileges?.image}`}
+                            src={`data:image/jpeg;base64,${privileges?.image}`}
                             alt={`${privileges?.title} Point Items Image`}
                             className="ion-w-full ion-my-2 ion-w-auto"
                             onIonImgDidLoad={(e: any) => e.target.classList.add('show')}

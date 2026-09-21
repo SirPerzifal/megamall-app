@@ -31,28 +31,62 @@ const ForgetPasswordPage: React.FC = () => {
   const [isError, setIsError] = useState<boolean>(false)
   const [errorMessage, setErrorMessage] = useState<string>('')
   const [isLoading, setIsLoading] = useState<boolean>(false)
+  const [isSuccess, setIsSuccess] = useState<boolean>(false)
+  const [successMessage, setSuccessMessage] = useState<string>('')
 
   const handleClick = async (e: SyntheticEvent) => {
     e.preventDefault();
-    try {
-      const data = {
-        access_token: accessToken,
-        phone: phoneNo
-      }
-      const res = await postRequest('/change-password', data)
 
-    } catch (err: any) {
-      console.log(err, 'check error')
-      if (err?.response?.status === 500) {
-        setErrorMessage('Internal Server Error')
-        setIsError(true)
-      } else {
-        const errMessage = err?.response?.data?.result?.message
-        setErrorMessage(errMessage || "Internal Server Error")
-        setIsError(true)
-      }
-      setIsLoading(false)
+    if (!phoneNo) {
+      setErrorMessage("Nomor ponsel wajib diisi");
+      setIsError(true);
+      return;
     }
+
+    setIsLoading(true);
+
+    try {
+      let currentToken = accessToken;
+      if (!currentToken) {
+        currentToken = await StorageAccessToken();
+        if (currentToken) {
+          setAccessToken(currentToken);
+        }
+      }
+
+      const data = {
+        access_token: currentToken,
+        phone: phoneNo
+      };
+      const res = await postRequest('/change-password', data);
+      const result = res?.data?.result;
+
+      if (res?.status === 200 && result?.status !== 400 && result?.status !== 401 && result?.status !== 404 && result?.status !== 'error') {
+        const msg = result?.message || res?.data?.message || "Instruksi pengaturan ulang kata sandi telah dikirim.";
+        setSuccessMessage(msg);
+        setIsSuccess(true);
+      } else {
+        const errMessage = result?.message || res?.data?.message || "Nomor ponsel tidak terdaftar";
+        setErrorMessage(errMessage);
+        setIsError(true);
+      }
+    } catch (err: any) {
+      console.log(err, 'check error');
+      if (err?.response?.status === 500) {
+        setErrorMessage('Internal Server Error');
+      } else {
+        const errMessage = err?.response?.data?.result?.message || err?.response?.data?.message || err?.message;
+        setErrorMessage(errMessage && errMessage !== "undefined" ? errMessage : "Nomor ponsel tidak ditemukan atau terjadi kesalahan");
+      }
+      setIsError(true);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSuccessDismiss = () => {
+    setIsSuccess(false);
+    history.push('/login');
   };
 
   useIonViewWillEnter(async () => {
@@ -137,7 +171,19 @@ const ForgetPasswordPage: React.FC = () => {
         buttons={['OK']}
         onDidDismiss={() => setIsError(false)}
       ></IonAlert>
-      <IonLoading isOpen={isLoading} message="Loading..." duration={3000} spinner="circles" />
+      <IonAlert
+        isOpen={isSuccess}
+        header={successMessage}
+        buttons={['OK']}
+        onDidDismiss={handleSuccessDismiss}
+      ></IonAlert>
+      <IonLoading
+        isOpen={isLoading}
+        message="Loading..."
+        duration={10000}
+        onDidDismiss={() => setIsLoading(false)}
+        spinner="circles"
+      />
 
     </IonPage>
   );

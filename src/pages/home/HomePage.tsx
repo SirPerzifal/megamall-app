@@ -45,12 +45,10 @@ import {
 } from "ionicons/icons";
 import React, { SyntheticEvent, useContext, useEffect, useState, useRef } from "react";
 import { Swiper, SwiperSlide, SwiperClass } from "swiper/react";
-// import { Autoplay, Keyboard, Pagination, Scrollbar, Zoom } from 'swiper-element';
-// import Pagination from 'swiper'
+import { Pagination } from 'swiper/modules';
 
 import "./HomePage.css";
 import "swiper/css";
-// import 'swiper/css/autoplay';
 import "swiper/css/pagination";
 import "@ionic/react/css/ionic-swiper.css";
 import { postRequest } from "../../service/axios-api";
@@ -349,8 +347,7 @@ const HomePage: React.FC = () => {
     <>
       <IonPage>
         <IonHeader className="ion-header" mode="ios">
-          {/* <IonRow class="ion-page-header ion-justify-content-end ion-align-items-start" style={{ backgroundImage: "url('https://res.cloudinary.com/dyqsjhine/image/upload/v1692180378/megamall/register-btn-bg_apatmu.png')" }}> */}
-          <IonRow class="ion-page-header ion-justify-content-end ion-align-items-start" style={{ backgroundImage: `url(data:/image/jpeg;base64,${headerSrc})` }}>
+          <IonRow class="ion-page-header ion-justify-content-end ion-align-items-start" style={{ backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` }}>
             <IonRouterLink
               routerLink="/home/notifications"
               routerDirection="forward"
@@ -490,28 +487,31 @@ const HomePage: React.FC = () => {
           </IonRow>
 
           <Swiper
-            initialSlide={1}
+            modules={[Pagination]}
+            initialSlide={0}
             slidesPerView={1.2}
             centeredSlides={true}
-            spaceBetween="10"
-            pagination={true}
+            spaceBetween={10}
+            pagination={{ clickable: true }}
             allowTouchMove={true}
             className="ion-margin"
           >
             {!isBannerLoading ? (
-              banners && banners.map((value, index) => {
-                console.log(banners[0], 'Check Value Here...');
-                return (
-                  <SwiperSlide key={index} className="ion-h-24">
-                    <IonImg
-                      src={`data:image/png;base64,${value}`}
-                      alt="Megamall Banner"
-                      className="ion-h-auto ion-w-full ion-mx-2 ion-rounded-md"
-                      onIonImgDidLoad={(e: any) => e.target.classList.add('show')}
-                    />
-                  </SwiperSlide>
-                )
-              })
+              banners && banners.length > 0 ? (
+                banners.map((value: any, index: number) => {
+                  const bannerBase64 = typeof value === 'string' ? value : value?.banner || value?.image || value?.main_banner || '';
+                  return (
+                    <SwiperSlide key={index} className="ion-h-24">
+                      <IonImg
+                        src={`data:image/png;base64,${bannerBase64}`}
+                        alt="Megamall Banner"
+                        className="ion-h-auto ion-w-full ion-mx-2 ion-rounded-md show"
+                        onIonImgDidLoad={(e: any) => e.target.classList.add('show')}
+                      />
+                    </SwiperSlide>
+                  );
+                })
+              ) : null
             ) : (
               <>
                 <SwiperSlide>
@@ -574,7 +574,7 @@ const HomePage: React.FC = () => {
                             className=""
                           >
                             <IonImg
-                              src={`data:/image/jpeg;base64,${value?.main_banner}`}
+                              src={`data:image/jpeg;base64,${value?.main_banner}`}
                               alt={`${value?.shop} Promotions Image`}
                               className="ion-w-full ion-h-full"
                             />
@@ -610,10 +610,10 @@ const HomePage: React.FC = () => {
                           className=""
                         >
                           <IonImg
-                            src={`data:/image/jpeg;base64,${value?.main_banner}`}
+                            src={`data:image/jpeg;base64,${value?.main_banner}`}
                             onIonImgDidLoad={(e: any) => e.target.classList.add('show')}
                             alt="Promotions Image"
-                            className="ion-w-full ion-h-full"
+                            className="ion-w-full ion-h-full show"
                           />
                         </IonRouterLink>
                       </IonCol>
@@ -693,10 +693,10 @@ const HomePage: React.FC = () => {
                           className="ion-m-none ion-p-none"
                         >
                           <IonImg
-                            src={`data:/image/jpeg;base64,${value?.image}`}
+                            src={`data:image/jpeg;base64,${value?.image}`}
                             onIonImgDidLoad={(e: any) => e.target.classList.add('show')}
                             alt="Promotions Image"
-                            className=""
+                            className="show"
                           />
                         </IonRouterLink>
                         <div className="ion-mt-2">

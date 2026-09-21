@@ -3,10 +3,17 @@ import { Storage } from '@ionic/storage';
 import AccessToken from "./useAccessToken";
 import { IUser } from "../pages/home/HomePage";
 const storage = new Storage();
-storage.create();
+let initPromise: Promise<Storage> | null = null;
+const ensureStorage = async () => {
+    if (!initPromise) {
+        initPromise = storage.create();
+    }
+    return await initPromise;
+};
 
 const StorageAccessToken = async () => {
     try {
+        await ensureStorage();
         let token = await storage.get('token');
 
         const hoursNow = new Date().getHours()

@@ -51,36 +51,56 @@ const LoginPage: React.FC = () => {
 
   const handleLogin = async (e: BaseSyntheticEvent) => {
     e.preventDefault();
-    setIsLoading(true)
+
+    if (!phoneNumber || !password) {
+      setErrorMessage("Nomor ponsel dan kata sandi wajib diisi");
+      setIsError(true);
+      return;
+    }
+
+    setIsLoading(true);
 
     try {
+      let currentToken = accessToken;
+      if (!currentToken) {
+        currentToken = await StorageAccessToken();
+        if (currentToken) {
+          setAccessToken(currentToken);
+        }
+      }
+
       const data = {
-        access_token: accessToken,
+        access_token: currentToken,
         phone: phoneNumber,
         password: password
-      }
-      const res = await postRequest('/login', data)
-      const uid = res?.data?.result?.uid
-      if (uid != undefined) {
-        setStorageUser(uid)
+      };
+      const res = await postRequest('/login', data);
+      const result = res?.data?.result;
+      const uid = result?.uid;
+
+      if (uid !== undefined && uid !== null) {
+        await setStorageUser(uid);
         login(uid);
-        setIsLoading(false)
-        setPhoneNumber(null)
-        setPassword('')
+        setPhoneNumber(null);
+        setPassword('');
         // history.replace('/home')
         history.push("/home");
+      } else {
+        const errMessage = result?.message || res?.data?.message || "Nomor ponsel atau kata sandi salah";
+        setErrorMessage(errMessage);
+        setIsError(true);
       }
     } catch (err: any) {
-      console.log(err, 'check error')
+      console.log(err, 'check error');
       if (err?.response?.status === 500) {
-        setErrorMessage('Internal Server Error')
-        setIsError(true)
+        setErrorMessage('Internal Server Error');
       } else {
-        const errMessage = err?.response?.data?.result?.message
-        setErrorMessage(errMessage || "Internal Server Error")
-        setIsError(true)
+        const errMessage = err?.response?.data?.result?.message || err?.response?.data?.message || err?.message;
+        setErrorMessage(errMessage && errMessage !== "undefined" ? errMessage : "Gagal masuk, silakan coba beberapa saat lagi");
       }
-      setIsLoading(false)
+      setIsError(true);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -234,7 +254,13 @@ const LoginPage: React.FC = () => {
         buttons={['OK']}
         onDidDismiss={() => setIsError(false)}
       ></IonAlert>
-      <IonLoading isOpen={isLoading} message="Loading..." duration={3000} spinner="circles" />
+      <IonLoading
+        isOpen={isLoading}
+        message="Loading..."
+        duration={10000}
+        onDidDismiss={() => setIsLoading(false)}
+        spinner="circles"
+      />
     </IonPage>
   );
 };

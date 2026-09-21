@@ -183,7 +183,7 @@ const DirectoriesPage: React.FC = () => {
   return (
     <IonPage>
       <IonHeader className="ion-header">
-        <IonRow class="ion-page-header-sm ion-justify-content-center ion-align-items-center" style={{ backgroundImage: `url(data:/image/jpeg;base64,${headerSrc})` }}>
+        <IonRow class="ion-page-header-sm ion-justify-content-center ion-align-items-center" style={{ backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` }}>
           <h1
             className="ion-text-3xl ion-text-uppercase ion-font-semibold ion-text-light"
             style={{ wordSpacing: "30px" }}
@@ -255,7 +255,7 @@ const DirectoriesPage: React.FC = () => {
                     routerDirection="forward"
                   >
                     <IonImg
-                      src={`data:/image/jpeg;base64,${value?.image}`}
+                      src={`data:image/jpeg;base64,${value?.image}`}
                       alt="All Categories"
                       className="ion-w-full ion-h-auto"
                       onIonImgDidLoad={(e: any) => e.target.classList.add('show')}

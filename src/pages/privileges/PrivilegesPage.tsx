@@ -220,7 +220,7 @@ const PrivilegesPage: React.FC = () => {
               />
             </IonButtons>
           </IonToolbar> */}
-        <IonRow class="ion-page-header-sm ion-justify-content-center ion-align-items-center" style={{ backgroundImage: `url(data:/image/jpeg;base64,${headerSrc})` }}>
+        <IonRow class="ion-page-header-sm ion-justify-content-center ion-align-items-center" style={{ backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` }}>
           <h1
             className="ion-text-3xl ion-text-uppercase ion-font-semibold ion-text-light"
             style={{ wordSpacing: "30px" }}
@@ -323,7 +323,7 @@ const PrivilegesPage: React.FC = () => {
                     <IonCol size="12">
                       {value?.image && (
                         <IonImg
-                          src={`data:/image/jpeg;base64,${value?.image}`}
+                          src={`data:image/jpeg;base64,${value?.image}`}
                           alt={`${value?.shop} Privileges Image`}
                           className="ion-w-full ion-h-auto ion-my-1"
                           onIonImgDidLoad={(e: any) => e.target.classList.add('show')}
@@ -372,7 +372,7 @@ const PrivilegesPage: React.FC = () => {
             <IonRow>
               <IonCol size="12">
                 <IonImg
-                  src={`data:/image/jpeg;base64,${value?.image}`}
+                  src={`data:image/jpeg;base64,${value?.image}`}
                   alt={`${value?.shop} Privileges Image`}
                   className="ion-w-full ion-h-auto ion-my-1"
                 />

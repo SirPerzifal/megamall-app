@@ -142,7 +142,7 @@ const PromotionsPage: React.FC = () => {
   return (
     <IonPage>
       <IonHeader className="">
-        <IonGrid style={{ paddingTop: "40px", backgroundImage: `url(data:/image/jpeg;base64,${headerSrc})` }} className="ion-page-header-xs">
+        <IonGrid style={{ paddingTop: "40px", backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` }} className="ion-page-header-xs">
           <IonBackButton
             color="light"
             className="ion-position-absolute ion-mx-3"
@@ -244,7 +244,7 @@ const PromotionsPage: React.FC = () => {
                       <IonRow>
                         <IonCol size="12">
                           <IonImg
-                            src={`data:/image/jpeg;base64,${value?.main_banner}`}
+                            src={`data:image/jpeg;base64,${value?.main_banner}`}
                             alt={`${value?.shop} Promotions Image`}
                             className="ion-w-full ion-my-2"
                             onIonImgDidLoad={(e: any) => e.target.classList.add('show')}

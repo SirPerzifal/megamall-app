@@ -94,7 +94,7 @@ const TenantsPage: React.FC = () => {
     return (
         <IonPage>
             <IonHeader className="">
-                <IonGrid style={{ paddingTop: "40px", backgroundImage: `url(data:/image/jpeg;base64,${headerSrc})` }} className="ion-page-header-xs" >
+                <IonGrid style={{ paddingTop: "40px", backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` }} className="ion-page-header-xs" >
                     <IonBackButton
                         color="light"
                         className="ion-position-absolute ion-mx-3"
@@ -113,7 +113,7 @@ const TenantsPage: React.FC = () => {
                 {/* https://res.cloudinary.com/dyqsjhine/image/upload/v1692088601/megamall/logo-megamall.png */}
                 <IonGrid className="ion-my-4">
                     <IonImg
-                        src={`data:/image/jpeg;base64,${tenant?.image}`}
+                        src={`data:image/jpeg;base64,${tenant?.image}`}
                         alt={`${tenant?.name} Image`}
                         className="ion-w-full"
                         onIonImgDidLoad={(e: any) => e.target.classList.add('show')}
