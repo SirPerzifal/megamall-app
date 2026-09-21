@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "977931500894",
+    "project_id": "megamall-c9346",
+    "storage_bucket": "megamall-c9346.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:977931500894:android:ddf8775a56cdcdf636e3cf",
+        "android_client_info": {
+          "package_name": "com.megamall.sgeede"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "977931500894-mtinj82ugfl6jh6gvc4jdeudm1je1an5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyApewX6pO9DiIFRF14o_e_jz2_TYeTAj1k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "977931500894-mtinj82ugfl6jh6gvc4jdeudm1je1an5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
