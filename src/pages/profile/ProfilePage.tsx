@@ -20,38 +20,29 @@ import {
   IonText,
   IonTitle,
   IonToolbar,
+  useIonRouter,
   useIonViewWillEnter,
 } from "@ionic/react";
-import ExploreContainer from "../../components/ExploreContainer";
 import {
   bagHandle,
-  bagHandleOutline,
   book,
-  bookOutline,
   cash,
   gift,
-  giftOutline,
   logOut,
-  logOutOutline,
-  mailUnread,
   person,
-  personOutline,
-  play,
-  playOutline,
 } from "ionicons/icons";
 import ProfileCard from "../../components/ProfileCard/ProfileCard";
 import "./ProfilePage.css";
-import { BaseSyntheticEvent, SyntheticEvent, useState } from "react";
-import { useHistory } from "react-router";
+import { useState } from "react";
 import useStorage from "../../hooks/useStorage";
 import { IUser } from "../home/HomePage";
 import { postRequest } from "../../service/axios-api";
-import AccessToken from "../../hooks/useAccessToken";
 import { useAuth } from "../../hooks/useAuth";
 
 const ProfilePage: React.FC = () => {
-  const { StorageAccessToken, StorageUser, StorageHeader, setStorageHeader, StorageUserData, setStorageUserData, clearStorage, checkStorage } = useStorage
+  const { StorageAccessToken, StorageUser, StorageHeader, setStorageHeader, StorageUserData, setStorageUserData, clearStorage } = useStorage
   const { logout } = useAuth();
+  const ionRouter = useIonRouter();
 
   const [handlerMessage, setHandlerMessage] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false)
@@ -90,33 +81,19 @@ const ProfilePage: React.FC = () => {
     }
   }
 
-  const history = useHistory();
   const handleLogout = async () => {
     setIsLoading(true)
-    const token = await StorageAccessToken()
-    const uid = await StorageUser()
-    logoutCall(token, uid)
-    logout()
-
-    // history.push("/login");
-  }
-
-  const logoutCall = async (token: string, uid: number) => {
-    if (token != '' && uid != null) {
-      try {
-        await clearStorage()
-        const data = {
-          access_token: token,
-          uid: uid
-        }
-        // const res = await postRequest('/logout', data)
-        // const result = res?.data?.result
-        // clearStorage()
-      } catch (err: any) {
-        console.log(err, 'check error')
-      }
+    try {
+      // Clear local session/cache first, then reset nav stack so swipe-back
+      // cannot return to authenticated pages.
+      await clearStorage()
+      await logout()
+      ionRouter.push("/login", "root", "replace")
+    } catch (err: any) {
+      console.log(err, "check error logout")
+    } finally {
+      setIsLoading(false)
     }
-    setIsLoading(false)
   }
 
   const getUser = async (token: string, uid: number) => {

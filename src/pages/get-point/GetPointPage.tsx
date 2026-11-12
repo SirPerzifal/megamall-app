@@ -65,8 +65,8 @@ const GetPointPage: React.FC = () => {
     }
   }
 
-  const getUser = async (token: string, uid: number) => {
-    if (token != '' && uid != null) {
+  const getUser = async (token: string, uid: number | string | null): Promise<IUser | null> => {
+    if (token && uid != null && uid !== '') {
       try {
         const data = {
           access_token: token,
@@ -74,38 +74,41 @@ const GetPointPage: React.FC = () => {
         }
         const res = await postRequest('/user', data)
         const result = res?.data?.result
-        if (res) {
-          setUser({ ...result, member: result?.member || 'Green Member' })
-          setStorageUserData({ ...result, member: result?.member || 'Green Member' })
+        if (result) {
+          const nextUser = { ...result, member: result?.member || 'Green Member' }
+          setUser(nextUser)
+          setStorageUserData(nextUser)
+          return nextUser
         }
       } catch (err: any) {
         console.log(err, 'check error')
       }
     }
     setIsLoading(false)
+    return null
   }
 
   useIonViewWillEnter(async () => {
-    const user = await StorageUserData()
+    const cachedUser = await StorageUserData()
     const userQr = await StorageUserQr()
 
     const token = await StorageAccessToken()
     const uid = await StorageUser()
 
-    if (user === null) {
+    let resolvedUser = cachedUser
+    if (!cachedUser || !cachedUser.qr_code) {
       setIsLoading(true)
-      await getUser(token, uid)
+      resolvedUser = await getUser(token, uid)
+      setIsLoading(false)
     } else {
-      setUser(user)
+      setUser(cachedUser)
     }
 
-    if (userQr === null) {
-      await generateQR(user.qr_code)
-    } else {
+    if (userQr) {
       setQrSource(userQr)
+    } else if (resolvedUser?.qr_code) {
+      await generateQR(resolvedUser.qr_code)
     }
-
-
   });
 
   return (

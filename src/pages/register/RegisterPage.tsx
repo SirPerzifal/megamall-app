@@ -76,14 +76,14 @@ const RegisterPage: React.FC = () => {
       access_token: accessToken,
     }));
 
-    const res = await FirebaseMessaging.getToken();
-
-    if (res.token) {
+    try {
+      await FirebaseMessaging.requestPermissions();
+      const res = await FirebaseMessaging.getToken();
       setPayload((prevState) => ({
         ...prevState,
-        fcm_token: res.token,
+        fcm_token: res?.token || "-",
       }));
-    } else {
+    } catch {
       setPayload((prevState) => ({
         ...prevState,
         fcm_token: "-",
@@ -161,19 +161,7 @@ const RegisterPage: React.FC = () => {
 
   const handleSuccess = async () => {
     setIsSuccess(false);
-    // Check Permission
-    // const isNotificationPermission = await FirebaseMessaging.checkPermissions();
-    // return result.receive;
-
-    // Request Permission
-    // if (!isNotificationPermission) {
-    //   const result = await FirebaseMessaging.requestPermissions();
-    //   return result.receive;
-    // }
-    await FirebaseMessaging.requestPermissions();
     history.replace("/login");
-    // history.goBack()
-    // history.push("/login");
   };
 
   return (

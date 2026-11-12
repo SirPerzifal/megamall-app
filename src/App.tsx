@@ -5,20 +5,14 @@ import {
   IonFabButton,
   IonIcon,
   IonLabel,
-  IonRouterLink,
   IonRouterOutlet,
   IonTabBar,
   IonTabButton,
   IonTabs,
   setupIonicReact,
-  useIonRouter,
 } from "@ionic/react";
 import { IonReactRouter } from "@ionic/react-router";
 import {
-  homeOutline,
-  giftOutline,
-  storefrontOutline,
-  personOutline,
   qrCodeOutline,
   home,
   gift,
@@ -52,7 +46,6 @@ import DirectoriesPage from "./pages/directories/DirectoriesPage";
 import ProfilePage from "./pages/profile/ProfilePage";
 import LoginPage from "./pages/login/LoginPage";
 import RegisterPage from "./pages/register/RegisterPage";
-import ForgetPassword from "./pages/forget-password/ForgetPasswordPage";
 import ForgetPasswordPage from "./pages/forget-password/ForgetPasswordPage";
 import PromotionsPage from "./pages/promotions/PromotionsPage";
 import GetPointPage from "./pages/get-point/GetPointPage";
@@ -63,63 +56,33 @@ import ProfileInfoPage from "./pages/profile/ProfileInfoPage";
 import NotificationDetailPage from "./pages/notification/NotificationDetailPage";
 import PromotionsDetailPage from "./pages/promotions/PromotionsDetailPage";
 import { AuthProvider } from "./context/AuthContext";
-import { useState } from "react";
+import { useState, ReactNode } from "react";
 import RedeemPointPage from "./pages/redeem-point/RedeemPointPage";
 import RedeemPointDetailPage from "./pages/redeem-point/RedeemPointDetailPage";
 import PrivilegesDetailPage from "./pages/privileges/PrivilegesDetailPage";
-import { PushNotifications } from '@capacitor/push-notifications';
-import { Keyboard } from '@capacitor/keyboard';
 import TenantsPage from "./pages/tenants/TenantsPage";
 import LuckyDrawPage from "./pages/lucky-draw/LuckyDraw";
+import KeyboardFabController from "./components/KeyboardFabController";
 
 setupIonicReact({ mode: "ios" });
 
-// const addListeners = async () => {
-//   console.log('adding listener....')
-//   await PushNotifications.addListener('pushNotificationReceived', notification => {
-//     console.log('Push notification received: ', notification);
-//   });
-// }
+const RequireAuth: React.FC<{ uid: string | null; children: ReactNode }> = ({
+  uid,
+  children,
+}) => (uid === null ? <Redirect to="/login" /> : <>{children}</>);
 
 const App: React.FC = () => {
-  const [uid, setUid] = useState<string | null>(window.localStorage.getItem('userId'))
-  const location = useIonRouter()
+  const [uid, setUid] = useState<string | null>(window.localStorage.getItem("userId"));
 
-  Keyboard.addListener('keyboardWillShow', info => {
-    if (location?.routeInfo?.pathname?.split("/")[1] === 'directories' || location?.routeInfo?.pathname?.split("/")[1] === 'home' || location?.routeInfo?.pathname?.split("/")[1] === 'privileges' || location?.routeInfo?.pathname?.split("/")[1] === 'forget-password' || location?.routeInfo?.pathname?.split("/")[1] === 'login' || location?.routeInfo?.pathname?.split("/")[1] === 'signup') {
-      const fabElements = document.getElementsByTagName(
-        "ion-fab-button",
-      ) as HTMLCollectionOf<HTMLElement>
-      for (let i = 0; i < fabElements.length; i++) {
-        fabElements[i].style.display = "none";
-      }
-    }
-  });
-
-  Keyboard.addListener('keyboardWillHide', () => {
-    if (location?.routeInfo?.pathname?.split("/")[1] === 'privileges') {
-      const fabElements = document.getElementsByTagName(
-        "ion-fab-button",
-      ) as HTMLCollectionOf<HTMLElement>
-      for (let i = 0; i < fabElements.length; i++) {
-        fabElements[i].style.display = "flex";
-      }
-    }
-  });
-
-  // addListeners()
   return (
     <AuthProvider.Provider value={{ uid, setUid }}>
       <IonApp>
         <IonReactRouter>
+          <KeyboardFabController />
           <IonTabs>
             <IonRouterOutlet>
               <Route exact path="/login">
-                {uid !== null ? (
-                  <Redirect to="/home" />
-                ) : (
-                  <LoginPage />
-                )}
+                {uid !== null ? <Redirect to="/home" /> : <LoginPage />}
               </Route>
               <Route exact path="/signup">
                 <RegisterPage />
@@ -128,85 +91,94 @@ const App: React.FC = () => {
                 <ForgetPasswordPage />
               </Route>
               <Route exact path="/point">
-                {uid === null ? (
-                  <Redirect to="/login" />
-                ) : (
+                <RequireAuth uid={uid}>
                   <GetPointPage />
-                )}
+                </RequireAuth>
               </Route>
 
               <Route exact path="/home/promotions">
-                <PromotionsPage />
+                <RequireAuth uid={uid}>
+                  <PromotionsPage />
+                </RequireAuth>
               </Route>
               <Route path="/home/promotions/:id">
-                <PromotionsDetailPage />
+                <RequireAuth uid={uid}>
+                  <PromotionsDetailPage />
+                </RequireAuth>
               </Route>
 
               <Route exact path="/home/point-items">
-                <RedeemPointPage />
+                <RequireAuth uid={uid}>
+                  <RedeemPointPage />
+                </RequireAuth>
               </Route>
               <Route path="/home/point-items/:id">
-                <RedeemPointDetailPage />
+                <RequireAuth uid={uid}>
+                  <RedeemPointDetailPage />
+                </RequireAuth>
               </Route>
 
               <Route exact path="/privileges/:id">
-                <PrivilegesDetailPage />
+                <RequireAuth uid={uid}>
+                  <PrivilegesDetailPage />
+                </RequireAuth>
               </Route>
 
               <Route exact path="/home/notifications">
-                <NotificationPage />
+                <RequireAuth uid={uid}>
+                  <NotificationPage />
+                </RequireAuth>
               </Route>
               <Route path="/home/notifications/:id">
-                <NotificationDetailPage />
+                <RequireAuth uid={uid}>
+                  <NotificationDetailPage />
+                </RequireAuth>
               </Route>
               <Route exact path="/directories/:id">
-                <DirectoriesDetailPage />
+                <RequireAuth uid={uid}>
+                  <DirectoriesDetailPage />
+                </RequireAuth>
               </Route>
               <Route exact path="/profile/point-history">
-                <HistoryPointPage />
+                <RequireAuth uid={uid}>
+                  <HistoryPointPage />
+                </RequireAuth>
               </Route>
               <Route exact path="/profile/detail">
-                <ProfileInfoPage />
+                <RequireAuth uid={uid}>
+                  <ProfileInfoPage />
+                </RequireAuth>
               </Route>
               <Route exact path="/profile/coupon">
-                <LuckyDrawPage />
+                <RequireAuth uid={uid}>
+                  <LuckyDrawPage />
+                </RequireAuth>
               </Route>
-
 
               <Route exact path="/tenants/:id">
-                {uid === null ? (
-                  <Redirect to="/login" />
-                ) : (
+                <RequireAuth uid={uid}>
                   <TenantsPage />
-                )}
+                </RequireAuth>
               </Route>
               <Route exact path="/home">
-                {uid === null ? (
-                  <Redirect to="/login" />
-                ) : (
+                <RequireAuth uid={uid}>
                   <HomePage />
-                )}
+                </RequireAuth>
               </Route>
               <Route exact path="/privileges">
-                {uid === null ? (
-                  <Redirect to="/login" />
-                ) : (
+                <RequireAuth uid={uid}>
                   <PrivilegesPage />
-                )}
+                </RequireAuth>
               </Route>
               <Route exact path="/directories">
-                {uid === null ? (
-                  <Redirect to="/login" />
-                ) : (
+                <RequireAuth uid={uid}>
                   <DirectoriesPage />
-                )}
+                </RequireAuth>
               </Route>
               <Route exact path="/profile">
-                {uid === null ? (
-                  <Redirect to="/login" />
-                ) : (
+                <RequireAuth uid={uid}>
                   <ProfilePage />
-                )}
+                </RequireAuth>
               </Route>
               <Route exact path="/">
                 {uid === null ? (
@@ -217,7 +189,11 @@ const App: React.FC = () => {
               </Route>
             </IonRouterOutlet>
 
-            <IonTabBar slot="bottom" className="ion-custom-tab" style={{ zIndex: "0" }}>
+            <IonTabBar
+              slot="bottom"
+              className="ion-custom-tab"
+              style={{ zIndex: "0" }}
+            >
               <IonTabButton tab="home" href="/home">
                 <IonIcon aria-hidden="true" icon={home} />
                 <IonLabel>Home</IonLabel>
@@ -227,8 +203,13 @@ const App: React.FC = () => {
                 <IonLabel>Privileges</IonLabel>
               </IonTabButton>
 
-              {/* Spacer for center QR fab — disabled so it does not steal tab selection */}
-              <IonTabButton tab="point-spacer" href="/point" disabled aria-hidden="true" style={{ opacity: 0, pointerEvents: "none" }}>
+              <IonTabButton
+                tab="point-spacer"
+                href="/point"
+                disabled
+                aria-hidden="true"
+                style={{ opacity: 0, pointerEvents: "none" }}
+              >
                 <IonIcon aria-hidden="true" icon={qrCodeOutline} />
                 <IonLabel>Get Point</IonLabel>
               </IonTabButton>
@@ -243,9 +224,8 @@ const App: React.FC = () => {
             </IonTabBar>
           </IonTabs>
           <IonFab slot="fixed" vertical="bottom" horizontal="center">
-            <IonFabButton routerLink="/point" routerDirection="root" >
+            <IonFabButton routerLink="/point" routerDirection="root">
               <IonIcon size="large" aria-hidden="true" icon={qrCodeOutline} />
-              {/* Get Point */}
             </IonFabButton>
           </IonFab>
         </IonReactRouter>

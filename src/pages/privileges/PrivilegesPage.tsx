@@ -19,7 +19,6 @@ import {
   RefresherEventDetail,
   SearchbarCustomEvent,
   useIonViewWillEnter,
-  useIonRouter
 } from "@ionic/react";
 import {
   optionsOutline,
@@ -28,11 +27,9 @@ import { useRef, useState } from "react";
 import "./PrivilegesPage.css";
 import useStorage from "../../hooks/useStorage";
 import { postRequest } from "../../service/axios-api";
-import { Keyboard } from '@capacitor/keyboard';
 
 const PrivilegesPage: React.FC = () => {
-  const { StorageAccessToken, StorageUser, setStorageHeader, StorageHeader, setStoragePrivileges, StoragePrivileges, StoragePrivilegesCategories, setStoragePrivilegesCategories } = useStorage
-  const location = useIonRouter()
+  const { StorageAccessToken, setStorageHeader, StorageHeader, setStoragePrivileges, StoragePrivileges, StoragePrivilegesCategories, setStoragePrivilegesCategories } = useStorage
 
   const modal = useRef<HTMLIonModalElement>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -102,53 +99,38 @@ const PrivilegesPage: React.FC = () => {
     setUserInput(value || '')
   }
 
-  const handleSearching = async () => {
-    if (userInput != '') {
-      const storagePrivileges = await StoragePrivileges()
+  const applyPrivilegeFilters = (
+    list: Array<any>,
+    category: string | null,
+    query: string
+  ) => {
+    const q = query.trim().toLowerCase();
+    const cat = (category || "all").toLowerCase();
+    return list.filter((priv: any) => {
+      const matchesCategory =
+        cat === "all" ||
+        (Array.isArray(priv?.category_ids) &&
+          priv.category_ids.map((c: string) => String(c).toLowerCase()).includes(cat));
+      const matchesQuery =
+        !q ||
+        priv?.shop?.toLowerCase().includes(q) ||
+        priv?.title?.toLowerCase().includes(q);
+      return matchesCategory && matchesQuery;
+    });
+  };
 
-      const categoryFilteredPrivileges = storagePrivileges.filter(
-        (priv: any) =>
-          priv?.category_ids.includes(categoryFilter?.toLowerCase())
-      );
-      const filteredPrivileges = categoryFilteredPrivileges.filter(
-        (priv: any) =>
-          priv?.shop.toLowerCase().includes(userInput.toLowerCase()) ||
-          priv?.title.toLowerCase().includes(userInput.toLowerCase())
-      );
-      setPrivileges(filteredPrivileges)
-    } else {
-      const storagePrivileges = await StoragePrivileges()
-      const categoryFilteredPrivileges = storagePrivileges.filter(
-        (priv: any) =>
-          priv?.category_ids.includes(categoryFilter?.toLowerCase())
-      );
-      setPrivileges(categoryFilteredPrivileges)
-    }
+  const handleSearching = async () => {
+    const storagePrivileges = (await StoragePrivileges()) ?? []
+    setPrivileges(applyPrivilegeFilters(storagePrivileges, categoryFilter, userInput))
     setIsSearching(false)
   }
 
-  const handleCategories = async (e: any, name: string) => {
-    if (name != '') {
-      const storagePrivileges = await StoragePrivileges()
-
-      const filteredPrivileges = storagePrivileges.filter(
-        (priv: any) =>
-          priv?.shop.toLowerCase().includes(userInput.toLowerCase()) ||
-          priv?.title.toLowerCase().includes(userInput.toLowerCase())
-      );
-
-      const categoryFilteredPrivileges = filteredPrivileges.filter(
-        (priv: any) =>
-          priv?.category_ids.includes(name.toLowerCase())
-      );
-      window.localStorage.setItem("categoryFilter", name)
-      setCategoryFilter(name)
-      console.log(categoryFilteredPrivileges, 'check here filtered one.....')
-      setPrivileges(categoryFilteredPrivileges)
-    } else {
-      const storagePrivileges = await StoragePrivileges()
-      setPrivileges(storagePrivileges)
-    }
+  const handleCategories = async (_e: any, name: string) => {
+    const storagePrivileges = (await StoragePrivileges()) ?? []
+    const nextCategory = name || "all"
+    window.localStorage.setItem("categoryFilter", nextCategory)
+    setCategoryFilter(nextCategory)
+    setPrivileges(applyPrivilegeFilters(storagePrivileges, nextCategory, userInput))
   }
 
   useIonViewWillEnter(async () => {
@@ -174,28 +156,6 @@ const PrivilegesPage: React.FC = () => {
       getHeaderSrc(token)
     } else {
       setHeaderSrc(storageHeader)
-    }
-  });
-
-  Keyboard.addListener('keyboardWillShow', info => {
-      if (location?.routeInfo?.pathname?.split("/")[1] === 'privileges') {
-      const fabElements = document.getElementsByTagName(
-        "ion-fab-button",
-      ) as HTMLCollectionOf<HTMLElement>
-      for (let i = 0; i < fabElements.length; i++) {
-        fabElements[i].style.display = "none";
-      }
-    }
-  });
-
-  Keyboard.addListener('keyboardWillHide', () => {
-    if (location?.routeInfo?.pathname?.split("/")[1] === 'privileges') {
-      const fabElements = document.getElementsByTagName(
-        "ion-fab-button",
-      ) as HTMLCollectionOf<HTMLElement>
-      for (let i = 0; i < fabElements.length; i++) {
-        fabElements[i].style.display = "flex";
-      }
     }
   });
 

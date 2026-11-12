@@ -74,16 +74,16 @@ const DirectoriesPage: React.FC = () => {
 
   const handleFacilitiesChange = async (e: any) => {
     const { value } = e.detail;
+    const storageFacilities = (await StorageFacilities()) ?? []
     if (value !== '') {
-      const storageFacilities = await StorageFacilities()
       const filteredFacilities = storageFacilities.filter(
         (priv: any) =>
-          priv?.category_ids.includes(value.toLowerCase())
+          Array.isArray(priv?.category_ids) &&
+          priv.category_ids.map((c: string) => String(c).toLowerCase()).includes(value.toLowerCase())
       );
       setFacilities(filteredFacilities)
     } else {
-      const storagePrivileges = await StorageFacilities()
-      setFacilities(storagePrivileges)
+      setFacilities(storageFacilities)
     }
   }
 
