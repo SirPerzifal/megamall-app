@@ -53,10 +53,12 @@ import "swiper/css";
 import "swiper/css/pagination";
 import "@ionic/react/css/ionic-swiper.css";
 import { postRequest } from "../../service/axios-api";
+import { fetchActivePromotions } from "../../service/promotions";
 import useStorage from "../../hooks/useStorage";
 import { AuthProvider } from "../../context/AuthContext";
 import QRCode from 'qrcode'
 import QrSkeleton from "../../components/SkeletonLoad/QrSkeleton";
+import { filterActivePromotions } from "../../utils/promotionDate";
 
 
 export interface IUser {
@@ -219,12 +221,9 @@ const HomePage: React.FC = () => {
   const getPromotions = async (token: string) => {
     if (token != '') {
       try {
-        const data = {
-          access_token: token
-        }
-        const res = await postRequest('/promotions?limit=5', data)
-        setPromotions(res?.data?.result?.data)
-        setStorageHomePromotions(res?.data?.result?.data)
+        const active = await fetchActivePromotions(token, 5)
+        setPromotions(active)
+        setStorageHomePromotions(active)
       } catch (err: any) {
         console.log(err)
       }
@@ -288,7 +287,8 @@ const HomePage: React.FC = () => {
       setIsPromotionsLoading(true)
       getPromotions(token)
     } else {
-      setPromotions(storagePromotions)
+      // Re-filter cached list in case promos expired since last open
+      setPromotions(filterActivePromotions(storagePromotions))
     }
 
     if (!storageBanner) {

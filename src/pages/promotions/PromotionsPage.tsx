@@ -43,7 +43,9 @@ import {
 import { useRef, useState } from "react";
 import "./PromotionsPage.css";
 import { postRequest } from "../../service/axios-api";
+import { fetchActivePromotions } from "../../service/promotions";
 import useStorage from "../../hooks/useStorage";
+import { filterActivePromotions } from "../../utils/promotionDate";
 
 const PromotionsPage: React.FC = () => {
   const modal = useRef<HTMLIonModalElement>(null);
@@ -73,12 +75,9 @@ const PromotionsPage: React.FC = () => {
 
   const getPromotions = async (token: string) => {
     try {
-      const data = {
-        access_token: token
-      }
-      const res = await postRequest('/promotions', data)
-      setPromotions(res?.data?.result?.data)
-      setStorageHomePromotions(res?.data?.result?.data)
+      const active = await fetchActivePromotions(token)
+      setPromotions(active)
+      setStorageHomePromotions(active)
     } catch (err: any) {
       console.log(err)
     }
@@ -95,7 +94,7 @@ const PromotionsPage: React.FC = () => {
       setIsPromotionsLoading(true)
       await getPromotions(token)
     } else {
-      setPromotions(storagePromotions)
+      setPromotions(filterActivePromotions(storagePromotions))
     }
 
     if (storageHeader === null) {
@@ -112,17 +111,16 @@ const PromotionsPage: React.FC = () => {
   }
 
   const handleSearching = async () => {
+    const storagePromotions = filterActivePromotions(await StorageHomePromotions(false))
     if (userInput != '') {
-      const storagePrivileges = await StorageHomePromotions(false)
-      const filteredPrivileges = storagePrivileges.filter(
+      const filtered = storagePromotions.filter(
         (priv: any) =>
-          priv?.shop.toLowerCase().includes(userInput.toLowerCase()) ||
-          priv?.title.toLowerCase().includes(userInput.toLowerCase())
+          priv?.shop?.toLowerCase().includes(userInput.toLowerCase()) ||
+          priv?.title?.toLowerCase().includes(userInput.toLowerCase())
       );
-      setPromotions(filteredPrivileges)
+      setPromotions(filtered)
     } else {
-      const storagePrivileges = await StorageHomePromotions(false)
-      setPromotions(storagePrivileges)
+      setPromotions(storagePromotions)
     }
     setIsSearching(false)
   }
