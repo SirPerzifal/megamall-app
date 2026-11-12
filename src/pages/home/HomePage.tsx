@@ -46,6 +46,7 @@ import {
 import React, { SyntheticEvent, useContext, useEffect, useState, useRef } from "react";
 import { Swiper, SwiperSlide, SwiperClass } from "swiper/react";
 import { Pagination } from 'swiper/modules';
+import { useHistory } from "react-router";
 
 import "./HomePage.css";
 import "swiper/css";
@@ -53,7 +54,6 @@ import "swiper/css/pagination";
 import "@ionic/react/css/ionic-swiper.css";
 import { postRequest } from "../../service/axios-api";
 import useStorage from "../../hooks/useStorage";
-import AccessToken from "../../hooks/useAccessToken";
 import { AuthProvider } from "../../context/AuthContext";
 import QRCode from 'qrcode'
 import QrSkeleton from "../../components/SkeletonLoad/QrSkeleton";
@@ -88,6 +88,7 @@ export interface IPromotions {
 const HomePage: React.FC = () => {
   const { StorageAccessToken, StorageUserQr, StorageUser, StorageUserData, setStorageUserQr, setStorageUserData, setStorageHomeBanner, StorageHomeBanner, setStorageHomePromotions, StorageHomePromotions, setStorageHomePointItems, StorageHomePointItems, setStorageHeader, StorageHeader } = useStorage
   const { uid, setUid } = useContext(AuthProvider);
+  const history = useHistory();
 
   // const [showNotifications, setShowNotifications] =
   //   React.useState<boolean>(false);
@@ -162,8 +163,8 @@ const HomePage: React.FC = () => {
     // history.replace("/home")
   };
 
-  const getUser = async (token: string, uid: number) => {
-    if (token != '' && uid != null) {
+  const getUser = async (token: string, uid: number | string | null) => {
+    if (token && uid != null && uid !== '') {
       try {
         const data = {
           access_token: token,
@@ -266,54 +267,54 @@ const HomePage: React.FC = () => {
   }
 
   useIonViewWillEnter(async () => {
+    const token = await StorageAccessToken()
+    const storageUid = await StorageUser()
     const user = await StorageUserData()
     const storageBanner = await StorageHomeBanner()
     const storagePromotions = await StorageHomePromotions(true)
     const storagePointItems = await StorageHomePointItems(true)
     const storageHeader = await StorageHeader()
     const userQr = await StorageUserQr()
-    // const token = await AccessToken()
 
-    const token = await StorageAccessToken()
-    const storageUid = await StorageUser()
-
-    if (user === null) {
+    // Fetch when cache is missing OR profile fields are empty (common right after login)
+    if (!user || !user.phone_no || !storageUid) {
       setIsLoading(true)
       await getUser(token, storageUid)
     } else {
       setUser(user)
     }
 
-    if (storagePromotions === null) {
+    if (!storagePromotions) {
       setIsPromotionsLoading(true)
       getPromotions(token)
     } else {
       setPromotions(storagePromotions)
     }
 
-    if (storageBanner === null) {
+    if (!storageBanner) {
       setIsBannerLoading(true)
       getBanners(token)
     } else {
       setBanners(storageBanner)
     }
 
-    if (storagePointItems === null) {
+    if (!storagePointItems) {
       setIsPointItemsLoading(true)
       await getPointItems(token)
     } else {
       setPointItems(storagePointItems)
     }
 
-    if (userQr === null) {
-      if (user) {
-        await generateQR(user?.qr_code)
+    const resolvedUser = (!user || !user.phone_no) ? null : user
+    if (!userQr) {
+      if (resolvedUser?.qr_code) {
+        await generateQR(resolvedUser.qr_code)
       }
     } else {
       setQrSource(userQr)
     }
 
-    if (storageHeader === null) {
+    if (!storageHeader) {
       getHeaderSrc(token)
     } else {
       setHeaderSrc(storageHeader)
@@ -348,10 +349,15 @@ const HomePage: React.FC = () => {
       <IonPage>
         <IonHeader className="ion-header" mode="ios">
           <IonRow class="ion-page-header ion-justify-content-end ion-align-items-start" style={{ backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` }}>
-            <IonRouterLink
-              routerLink="/home/notifications"
-              routerDirection="forward"
-              className="ion-margin-horizontal ion-mt-8"
+            <button
+              type="button"
+              className="ion-margin-horizontal ion-mt-8 ion-notification-btn"
+              aria-label="Notifikasi"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                history.push("/home/notifications");
+              }}
             >
               {user.is_unread_notification ? (
                 <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none">
@@ -366,7 +372,7 @@ const HomePage: React.FC = () => {
                   color="light"
                 />
               )}
-            </IonRouterLink>
+            </button>
           </IonRow>
           <IonCard className="ion-membership-card">
             <IonCardHeader>

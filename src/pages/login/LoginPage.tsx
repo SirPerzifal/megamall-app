@@ -12,24 +12,23 @@ import {
   IonRouterLink,
   IonRow,
   IonText,
+  useIonRouter,
   useIonViewWillEnter,
 } from "@ionic/react";
 import "./LoginPage.css";
-import { BaseSyntheticEvent, useState } from "react";
+import { BaseSyntheticEvent, useEffect, useState } from "react";
 import useHideIonTabBar from "../../hooks/UserHideIonTabBar";
-import { useHistory } from "react-router";
-import AccessToken from "../../hooks/useAccessToken";
 import { postRequest } from "../../service/axios-api";
 import useStorage from "../../hooks/useStorage";
 import { useAuth } from '../../hooks/useAuth';
-import { eye, eyeOffOutline, eyeOutline } from "ionicons/icons";
+import { eyeOffOutline, eyeOutline } from "ionicons/icons";
 import { App } from '@capacitor/app';
 
 
 const LoginPage: React.FC = () => {
   useHideIonTabBar();
-  const { StorageAccessToken, setStorageUser } = useStorage
-  const history = useHistory();
+  const { StorageAccessToken, setStorageUser, removeStorageUserData } = useStorage
+  const ionRouter = useIonRouter();
   const [phoneNumber, setPhoneNumber] = useState<string | null>(null)
   const [password, setPassword] = useState<string>('')
   const [accessToken, setAccessToken] = useState<string>('')
@@ -39,13 +38,17 @@ const LoginPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState<boolean>(false)
   const { login } = useAuth();
 
-  App.addListener('backButton', () => {
-    App.exitApp()
-  })
+  useEffect(() => {
+    const handle = App.addListener('backButton', () => {
+      App.exitApp()
+    })
+    return () => {
+      handle.then(listener => listener.remove())
+    }
+  }, [])
 
   useIonViewWillEnter(async () => {
     let accessToken = await StorageAccessToken()
-    // let accessToken = await AccessToken()
     setAccessToken(accessToken)
   });
 
@@ -79,12 +82,14 @@ const LoginPage: React.FC = () => {
       const uid = result?.uid;
 
       if (uid !== undefined && uid !== null) {
+        // Drop stale cached profile so Home/Directory fetch fresh data after login
+        await removeStorageUserData();
         await setStorageUser(uid);
-        login(uid);
+        await login(String(uid));
         setPhoneNumber(null);
         setPassword('');
-        // history.replace('/home')
-        history.push("/home");
+        // Reset Ionic stack so iOS swipe-back cannot reveal Login under Home
+        ionRouter.push('/home', 'root', 'replace');
       } else {
         const errMessage = result?.message || res?.data?.message || "Nomor ponsel atau kata sandi salah";
         setErrorMessage(errMessage);
@@ -151,39 +156,36 @@ const LoginPage: React.FC = () => {
           </IonRow>
           <IonRow className="ion-position-relative ion-align-items-center ion-justify-content-end">
             <IonInput
+              key={showPassword ? "text" : "password"}
               label="KATA SANDI"
-              className="ion-custom-input"
+              className="ion-custom-input ion-password-input"
               labelPlacement="floating"
               placeholder="masukkan kata sandi"
               type={showPassword ? "text" : "password"}
               clearOnEdit={false}
               value={password}
-              onIonInput={(e) => e?.detail?.value ? setPassword(e.detail.value) : setPassword('')}
+              onIonInput={(e) => setPassword(e.detail.value ?? '')}
             >
+              <IonButton
+                slot="end"
+                fill="clear"
+                type="button"
+                className="ion-password-toggle"
+                aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setShowPassword((prev) => !prev);
+                }}
+              >
+                <IonIcon
+                  icon={showPassword ? eyeOutline : eyeOffOutline}
+                  className="ion-icon ion-w-6"
+                  size="large"
+                  color="dark"
+                />
+              </IonButton>
             </IonInput>
-            {!showPassword ? (
-              <div
-                className="ion-position-absolute ion-pe-4 ion-pt-4"
-                onClick={() => setShowPassword(true)}
-              >
-                <IonIcon
-                  icon={eyeOffOutline}
-                  className="ion-icon ion-w-6"
-                  size="large"
-                />
-              </div>
-            ) : (
-              <div
-                className="ion-position-absolute ion-pe-4 ion-pt-4"
-                onClick={() => setShowPassword(false)}
-              >
-                <IonIcon
-                  icon={eyeOutline}
-                  className="ion-icon ion-w-6"
-                  size="large"
-                />
-              </div>
-            )}
           </IonRow>
 
           <IonRow className="ion-justify-content-end">

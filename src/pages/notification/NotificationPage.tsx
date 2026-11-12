@@ -39,28 +39,27 @@ interface INotification {
 const NotificationPage: React.FC = () => {
     useHideIonTabBar();
     const { StorageAccessToken, StorageUser } = useStorage
-    const [notifications, setNotifications] = useState<Array<INotification>>([{
-        id: null,
-        message: "",
-        type: "",
-        is_read: false,
-        since: ""
-    }])
+    const [notifications, setNotifications] = useState<Array<INotification>>([])
     const [isLoading, setIsLoading] = useState<boolean>(false)
 
-    const isRead = false
-    const isReadTrue = true
-
     const getNotification = async (token: string, uid: number) => {
+        if (!token || uid == null) {
+            setNotifications([])
+            return
+        }
         try {
             const data = {
                 access_token: token,
                 uid: uid
             }
             const res = await postRequest('/notifications', data)
-            setNotifications(res?.data?.result?.data)
+            const list = res?.data?.result?.data
+            setNotifications(Array.isArray(list) ? list : [])
         } catch (err: any) {
             console.log(err)
+            setNotifications([])
+        } finally {
+            setIsLoading(false)
         }
     }
 
@@ -69,7 +68,7 @@ const NotificationPage: React.FC = () => {
 
         const token = await StorageAccessToken()
         const uid = await StorageUser()
-        getNotification(token, uid)
+        await getNotification(token, uid)
     });
 
     return (

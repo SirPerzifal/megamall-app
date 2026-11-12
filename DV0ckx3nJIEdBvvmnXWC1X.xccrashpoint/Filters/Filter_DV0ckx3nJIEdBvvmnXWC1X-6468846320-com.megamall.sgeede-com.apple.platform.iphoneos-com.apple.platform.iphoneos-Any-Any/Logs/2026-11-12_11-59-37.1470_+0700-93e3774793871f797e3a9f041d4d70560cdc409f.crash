@@ -1,0 +1,270 @@
+Incident Identifier: 5F7340BE-EE64-4980-B387-C1836238C304
+Distributor ID:      com.apple.TestFlight
+Hardware Model:      iPhone15,4
+Process:             App [30571]
+Path:                /private/var/containers/Bundle/Application/C93501C6-1A9D-4F6E-9F0A-836D14D0E2B7/App.app/App
+Identifier:          com.megamall.sgeede
+Version:             1.1 (8)
+AppStoreTools:       27B52
+AppVariant:          1:iPhone15,4:26
+Beta:                YES
+Code Type:           ARM-64 (Native)
+Role:                Foreground
+Parent Process:      launchd [1]
+Coalition:           com.megamall.sgeede [4543]
+
+Date/Time:           2026-11-12 11:59:37.1470 +0700
+Launch Time:         2026-11-12 11:59:36.9712 +0700
+OS Version:          iPhone OS 26.7.1 (23H30)
+Release Type:        User
+Baseband Version:    3.71.00
+Report Version:      104
+
+Exception Type:  EXC_CRASH (SIGABRT)
+Exception Codes: 0x0000000000000000, 0x0000000000000000
+Termination Reason: SIGNAL 6 Abort trap: 6
+Terminating Process: App [30571]
+
+Triggered by Thread:  0
+
+Last Exception Backtrace:
+0   CoreFoundation                	0x19bd97314 __exceptionPreprocess + 164 (:-1)
+1   libobjc.A.dylib               	0x19883d224 objc_exception_throw + 88 (:-1)
+2   CoreFoundation                	0x19bdfd2bc +[NSException raise:format:] + 128 (:-1)
+3   FirebaseCore                  	0x100b64288 0x100b60000 + 17032
+4   App                           	0x10078c064 0x100788000 + 16484
+5   UIKitCore                     	0x1a19ec3b0 -[UIApplication _handleDelegateCallbacksWithOptions:isSuspended:restoreState:] + 340 (:-1)
+6   UIKitCore                     	0x1a19eb19c -[UIApplication _callInitializationDelegatesWithActions:forScene:payload:fromOriginatingProcess:] + 3232 (:-1)
+7   UIKitCore                     	0x1a19e6e40 -[UIApplication _runWithMainScene:transitionContext:completion:] + 820 (:-1)
+8   UIKitCore                     	0x1a19e6534 -[_UISceneLifecycleMultiplexer completeApplicationLaunchWithFBSScene:transitionContext:] + 116 (:-1)
+9   UIKitCore                     	0x1a1a5b428 _UIScenePerformActionsWithLifecycleActionMask + 112 (:-1)
+10  UIKitCore                     	0x1a1a5713c __101-[_UISceneLifecycleMultiplexer _evalTransitionToSettings:fromSettings:forceExit:withTransitionStore:]_block_invoke + 228 (:-1)
+11  UIKitCore                     	0x1a1a5966c -[_UISceneLifecycleMultiplexer _performBlock:withApplicationOfDeactivationReasons:fromReasons:] + 212 (:-1)
+12  UIKitCore                     	0x1a1a5be04 -[_UISceneLifecycleMultiplexer _evalTransitionToSettings:fromSettings:forceExit:withTransitionStore:] + 588 (:-1)
+13  UIKitCore                     	0x1a1a59db4 -[_UISceneLifecycleMultiplexer uiScene:transitionedFromState:withTransitionContext:] + 244 (:-1)
+14  UIKitCore                     	0x1a1a5de68 __186-[_UIWindowSceneFBSSceneTransitionContextDrivenLifecycleSettingsDiffAction _performActionsForUIScene:withUpdatedFBSScene:settingsDiff:fromSettings:transitionContext:lifecycleActionType:]_block... + 160 (:-1)
+15  UIKitCore                     	0x1a1a5dd60 +[BSAnimationSettings(UIKit) tryAnimatingWithSettings:fromCurrentState:actions:completion:] + 732 (:-1)
+16  UIKitCore                     	0x1a1a5da48 _UISceneSettingsDiffActionPerformChangesWithTransitionContextAndCompletion + 224 (:-1)
+17  UIKitCore                     	0x1a1a5b844 _UISceneSettingsDiffActionPerformChangesWithTransitionContext + 16 (:-1)
+18  UIKitCore                     	0x1a1a5b844 -[_UIWindowSceneFBSSceneTransitionContextDrivenLifecycleSettingsDiffAction _performActionsForUIScene:withUpdatedFBSScene:settingsDiff:fromSettings:transitionContext:lifecycleActionType:] + 304 (:-1)
+19  UIKitCore                     	0x1a1a5d84c __64-[UIScene scene:didUpdateWithDiff:transitionContext:completion:]_block_invoke.218 + 648 (:-1)
+20  UIKitCore                     	0x1a1a5d16c -[UIScene _emitSceneSettingsUpdateResponseForCompletion:afterSceneUpdateWork:] + 212 (:-1)
+21  UIKitCore                     	0x1a1a5cfe0 -[UIScene scene:didUpdateWithDiff:transitionContext:completion:] + 220 (:-1)
+22  UIKitCore                     	0x1a1a0179c -[UIApplication workspace:didCreateScene:withTransitionContext:completion:] + 500 (:-1)
+23  UIKitCore                     	0x1a1a0c820 -[UIApplicationSceneClientAgent scene:didInitializeWithEvent:completion:] + 304 (:-1)
+24  FrontBoardServices            	0x1bcf0f438 __95-[FBSScene _callOutQueue_didCreateWithTransitionContext:alternativeCreationCallout:completion:]_block_invoke + 364 (:-1)
+25  FrontBoardServices            	0x1bcf0a8ac -[FBSScene _callOutQueue_maybeCoalesceClientSettingsUpdates:] + 132 (:-1)
+26  FrontBoardServices            	0x1bcf0f1dc -[FBSScene _callOutQueue_didCreateWithTransitionContext:alternativeCreationCallout:completion:] + 432 (:-1)
+27  FrontBoardServices            	0x1bcf792c4 __93-[FBSWorkspaceScenesClient _callOutQueue_sendDidCreateForScene:transitionContext:completion:]_block_invoke.349 + 252 (:-1)
+28  FrontBoardServices            	0x1bcf0e520 -[FBSWorkspace _calloutQueue_executeCalloutFromSource:withBlock:] + 176 (:-1)
+29  FrontBoardServices            	0x1bcf0e898 -[FBSWorkspaceScenesClient _callOutQueue_sendDidCreateForScene:transitionContext:completion:] + 472 (:-1)
+30  FrontBoardServices            	0x1bcf0e694 __92-[FBSWorkspaceScenesClient createSceneWithIdentity:parameters:transitionContext:completion:]_block_invoke_2 + 256 (:-1)
+31  FrontBoardServices            	0x1bcf0e520 -[FBSWorkspace _calloutQueue_executeCalloutFromSource:withBlock:] + 176 (:-1)
+32  libdispatch.dylib             	0x1d67da1e4 _dispatch_client_callout + 16 (:-1)
+33  libdispatch.dylib             	0x1d67c5694 _dispatch_block_invoke_direct + 284 (:-1)
+34  BoardServices                 	0x1b4263f84 __BSSERVICEMAINRUNLOOPQUEUE_IS_CALLING_OUT_TO_A_BLOCK__ + 52 (:-1)
+35  BoardServices                 	0x1b4263e00 -[BSServiceMainRunLoopQueue _performNextFromRunLoopSource] + 204 (:-1)
+36  BoardServices                 	0x1b4263e00 BSServiceMainRunLoopSourceHandler + 224 (:-1)
+37  CoreFoundation                	0x19bd223d0 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__ + 28 (:-1)
+38  CoreFoundation                	0x19bd22344 __CFRunLoopDoSource0 + 172 (:-1)
+39  CoreFoundation                	0x19bce767c __CFRunLoopDoSources0 + 332 (:-1)
+40  CoreFoundation                	0x19bcb11a0 __CFRunLoopRun + 820 (:-1)
+41  CoreFoundation                	0x19bcb054c _CFRunLoopRunSpecificWithOptions + 532 (:-1)
+42  GraphicsServices              	0x241c91498 GSEventRunModal + 120 (:-1)
+43  UIKitCore                     	0x1a19e5670 -[UIApplication _run] + 796 (:-1)
+44  UIKitCore                     	0x1a1950158 UIApplicationMain + 332 (:-1)
+45  App                           	0x10078c680 0x100788000 + 18048
+46  dyld                          	0x198895c1c start + 6928 (:-1)
+
+Thread 0 name:
+Thread 0 Crashed:
+0   libsystem_kernel.dylib        	0x000000024b30b1d0 __pthread_kill + 8 (:-1)
+1   libsystem_pthread.dylib       	0x00000001fb6497dc pthread_kill + 268 (:-1)
+2   libsystem_c.dylib             	0x00000001a7876fcc abort + 148 (:-1)
+3   libc++abi.dylib               	0x000000019893efd4 __abort_message + 132 (:-1)
+4   libc++abi.dylib               	0x0000000198940b90 demangling_terminate_handler() + 296 (:-1)
+5   libobjc.A.dylib               	0x000000019883f868 _objc_terminate() + 156 (:-1)
+6   libc++abi.dylib               	0x000000019894b1f8 std::__terminate(void (*)()) + 16 (:-1)
+7   libc++abi.dylib               	0x000000019894ce18 __cxxabiv1::failed_throw(__cxxabiv1::__cxa_exception*) + 88 (:-1)
+8   libc++abi.dylib               	0x0000000198939360 __cxa_throw + 92 (:-1)
+9   libobjc.A.dylib               	0x000000019883d38c objc_exception_throw + 448 (:-1)
+10  CoreFoundation                	0x000000019bdfd2bc +[NSException raise:format:] + 128 (:-1)
+11  FirebaseCore                  	0x0000000100b64288 0x100b60000 + 17032
+12  App                           	0x000000010078c064 0x100788000 + 16484
+13  UIKitCore                     	0x00000001a19ec3b0 -[UIApplication _handleDelegateCallbacksWithOptions:isSuspended:restoreState:] + 340 (:-1)
+14  UIKitCore                     	0x00000001a19eb19c -[UIApplication _callInitializationDelegatesWithActions:forScene:payload:fromOriginatingProcess:] + 3232 (:-1)
+15  UIKitCore                     	0x00000001a19e6e40 -[UIApplication _runWithMainScene:transitionContext:completion:] + 820 (:-1)
+16  UIKitCore                     	0x00000001a19e6534 -[_UISceneLifecycleMultiplexer completeApplicationLaunchWithFBSScene:transitionContext:] + 116 (:-1)
+17  UIKitCore                     	0x00000001a1a5b428 _UIScenePerformActionsWithLifecycleActionMask + 112 (:-1)
+18  UIKitCore                     	0x00000001a1a5713c __101-[_UISceneLifecycleMultiplexer _evalTransitionToSettings:fromSettings:forceExit:withTransitionStore:]_block_invoke + 228 (:-1)
+19  UIKitCore                     	0x00000001a1a5966c -[_UISceneLifecycleMultiplexer _performBlock:withApplicationOfDeactivationReasons:fromReasons:] + 212 (:-1)
+20  UIKitCore                     	0x00000001a1a5be04 -[_UISceneLifecycleMultiplexer _evalTransitionToSettings:fromSettings:forceExit:withTransitionStore:] + 588 (:-1)
+21  UIKitCore                     	0x00000001a1a59db4 -[_UISceneLifecycleMultiplexer uiScene:transitionedFromState:withTransitionContext:] + 244 (:-1)
+22  UIKitCore                     	0x00000001a1a5de68 __186-[_UIWindowSceneFBSSceneTransitionContextDrivenLifecycleSettingsDiffAction _performActionsForUIScene:withUpdatedFBSScene:settingsDiff:fromSettings:transitionContext:lifecycleActionType:]_block... + 160 (:-1)
+23  UIKitCore                     	0x00000001a1a5dd60 +[BSAnimationSettings(UIKit) tryAnimatingWithSettings:fromCurrentState:actions:completion:] + 732 (:-1)
+24  UIKitCore                     	0x00000001a1a5da48 _UISceneSettingsDiffActionPerformChangesWithTransitionContextAndCompletion + 224 (:-1)
+25  UIKitCore                     	0x00000001a1a5b844 _UISceneSettingsDiffActionPerformChangesWithTransitionContext + 16 (:-1)
+26  UIKitCore                     	0x00000001a1a5b844 -[_UIWindowSceneFBSSceneTransitionContextDrivenLifecycleSettingsDiffAction _performActionsForUIScene:withUpdatedFBSScene:settingsDiff:fromSettings:transitionContext:lifecycleActionType:] + 304 (:-1)
+27  UIKitCore                     	0x00000001a1a5d84c __64-[UIScene scene:didUpdateWithDiff:transitionContext:completion:]_block_invoke.218 + 648 (:-1)
+28  UIKitCore                     	0x00000001a1a5d16c -[UIScene _emitSceneSettingsUpdateResponseForCompletion:afterSceneUpdateWork:] + 212 (:-1)
+29  UIKitCore                     	0x00000001a1a5cfe0 -[UIScene scene:didUpdateWithDiff:transitionContext:completion:] + 220 (:-1)
+30  UIKitCore                     	0x00000001a1a0179c -[UIApplication workspace:didCreateScene:withTransitionContext:completion:] + 500 (:-1)
+31  UIKitCore                     	0x00000001a1a0c820 -[UIApplicationSceneClientAgent scene:didInitializeWithEvent:completion:] + 304 (:-1)
+32  FrontBoardServices            	0x00000001bcf0f438 __95-[FBSScene _callOutQueue_didCreateWithTransitionContext:alternativeCreationCallout:completion:]_block_invoke + 364 (:-1)
+33  FrontBoardServices            	0x00000001bcf0a8ac -[FBSScene _callOutQueue_maybeCoalesceClientSettingsUpdates:] + 132 (:-1)
+34  FrontBoardServices            	0x00000001bcf0f1dc -[FBSScene _callOutQueue_didCreateWithTransitionContext:alternativeCreationCallout:completion:] + 432 (:-1)
+35  FrontBoardServices            	0x00000001bcf792c4 __93-[FBSWorkspaceScenesClient _callOutQueue_sendDidCreateForScene:transitionContext:completion:]_block_invoke.349 + 252 (:-1)
+36  FrontBoardServices            	0x00000001bcf0e520 -[FBSWorkspace _calloutQueue_executeCalloutFromSource:withBlock:] + 176 (:-1)
+37  FrontBoardServices            	0x00000001bcf0e898 -[FBSWorkspaceScenesClient _callOutQueue_sendDidCreateForScene:transitionContext:completion:] + 472 (:-1)
+38  FrontBoardServices            	0x00000001bcf0e694 __92-[FBSWorkspaceScenesClient createSceneWithIdentity:parameters:transitionContext:completion:]_block_invoke_2 + 256 (:-1)
+39  FrontBoardServices            	0x00000001bcf0e520 -[FBSWorkspace _calloutQueue_executeCalloutFromSource:withBlock:] + 176 (:-1)
+40  libdispatch.dylib             	0x00000001d67da1e4 _dispatch_client_callout + 16 (:-1)
+41  libdispatch.dylib             	0x00000001d67c5694 _dispatch_block_invoke_direct + 284 (:-1)
+42  BoardServices                 	0x00000001b4263f84 __BSSERVICEMAINRUNLOOPQUEUE_IS_CALLING_OUT_TO_A_BLOCK__ + 52 (:-1)
+43  BoardServices                 	0x00000001b4263e00 -[BSServiceMainRunLoopQueue _performNextFromRunLoopSource] + 204 (:-1)
+44  BoardServices                 	0x00000001b4263e00 BSServiceMainRunLoopSourceHandler + 224 (:-1)
+45  CoreFoundation                	0x000000019bd223d0 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__ + 28 (:-1)
+46  CoreFoundation                	0x000000019bd22344 __CFRunLoopDoSource0 + 172 (:-1)
+47  CoreFoundation                	0x000000019bce767c __CFRunLoopDoSources0 + 332 (:-1)
+48  CoreFoundation                	0x000000019bcb11a0 __CFRunLoopRun + 820 (:-1)
+49  CoreFoundation                	0x000000019bcb054c _CFRunLoopRunSpecificWithOptions + 532 (:-1)
+50  GraphicsServices              	0x0000000241c91498 GSEventRunModal + 120 (:-1)
+51  UIKitCore                     	0x00000001a19e5670 -[UIApplication _run] + 796 (:-1)
+52  UIKitCore                     	0x00000001a1950158 UIApplicationMain + 332 (:-1)
+53  App                           	0x000000010078c680 0x100788000 + 18048
+54  dyld                          	0x0000000198895c1c start + 6928 (:-1)
+
+Thread 1 name:
+Thread 1:
+0   libsystem_kernel.dylib        	0x000000024b307120 __ulock_wait + 8 (:-1)
+1   libdispatch.dylib             	0x00000001d67c25d8 _dispatch_thread_main_event_wait_slow + 76 (:-1)
+2   libdispatch.dylib             	0x00000001d67d064c _dispatch_thread_main_event_wait + 24 (:-1)
+3   libdispatch.dylib             	0x00000001d67d064c __DISPATCH_WAIT_FOR_QUEUE__ + 464 (:-1)
+4   libdispatch.dylib             	0x00000001d67d0178 _dispatch_sync_f_slow + 140 (:-1)
+5   UIKitCore                     	0x00000001a2d114b0 __37-[_UIRemoteKeyboards startConnection]_block_invoke.449 + 144 (:-1)
+6   CoreFoundation                	0x000000019bce5964 __invoking___ + 148 (:-1)
+7   CoreFoundation                	0x000000019bce57e8 -[NSInvocation invoke] + 424 (:-1)
+8   Foundation                    	0x0000000198f2d754 <deduplicated_symbol> + 16 (:-1)
+9   Foundation                    	0x0000000198f270d0 -[NSXPCConnection _decodeAndInvokeReplyBlockWithEvent:sequence:replyInfo:] + 528 (:-1)
+10  Foundation                    	0x0000000198f26a2c __88-[NSXPCConnection _sendInvocation:orArguments:count:methodSignature:selector:withProxy:]_block_invoke_5 + 188 (:-1)
+11  libxpc.dylib                  	0x00000001b073ceac _xpc_connection_reply_callout + 120 (:-1)
+12  libxpc.dylib                  	0x00000001b072e5c4 _xpc_connection_call_reply + 12 (:-1)
+13  libxpc.dylib                  	0x00000001b072e5c4 _xpc_connection_call_reply_async + 96 (:-1)
+14  libdispatch.dylib             	0x00000001d67da214 <deduplicated_symbol> + 16 (:-1)
+15  libdispatch.dylib             	0x00000001d67de238 _dispatch_mach_msg_invoke_with_mach + 292 (:-1)
+16  libdispatch.dylib             	0x00000001d67de238 _dispatch_mach_msg_async_reply_invoke + 340 (:-1)
+17  libdispatch.dylib             	0x00000001d67c8e18 _dispatch_continuation_pop_inline + 164 (:-1)
+18  libdispatch.dylib             	0x00000001d67c8e18 _dispatch_lane_drain + 292 (:-1)
+19  libdispatch.dylib             	0x00000001d67c8e18 _dispatch_lane_serial_drain + 332 (:-1)
+20  libdispatch.dylib             	0x00000001d67c9ae4 _dispatch_lane_invoke2 + 52 (:-1)
+21  libdispatch.dylib             	0x00000001d67c9ae4 _dispatch_queue_class_invoke + 400 (:-1)
+22  libdispatch.dylib             	0x00000001d67c9ae4 _dispatch_lane_invoke + 448 (:-1)
+23  libdispatch.dylib             	0x00000001d67d3dac _dispatch_root_queue_drain_deferred_wlh + 284 (:-1)
+24  libdispatch.dylib             	0x00000001d67d36ac _dispatch_wlh_worker_thread + 520 (:-1)
+25  libdispatch.dylib             	0x00000001d67d36ac _dispatch_workloop_worker_thread + 720 (:-1)
+26  libsystem_pthread.dylib       	0x00000001fb6433b0 _pthread_wqthread + 292 (:-1)
+27  libsystem_pthread.dylib       	0x00000001fb6428c0 start_wqthread + 8 (:-1)
+
+Thread 2:
+
+Thread 3:
+
+Thread 4:
+
+Thread 5:
+
+Thread 6:
+
+Thread 7:
+
+Thread 8 name:
+Thread 8:
+0   libsystem_kernel.dylib        	0x000000024b300cd4 mach_msg2_trap + 8 (:-1)
+1   libsystem_kernel.dylib        	0x000000024b30430c mach_msg2_internal + 76 (:-1)
+2   libsystem_kernel.dylib        	0x000000024b30422c mach_msg2 + 4 (:-1)
+3   libsystem_kernel.dylib        	0x000000024b30422c mach_msg_overwrite + 424 (:-1)
+4   libsystem_kernel.dylib        	0x000000024b304078 mach_msg + 24 (:-1)
+5   CoreFoundation                	0x000000019bce73b4 __CFRunLoopServiceMachPort + 160 (:-1)
+6   CoreFoundation                	0x000000019bcb1310 __CFRunLoopRun + 1188 (:-1)
+7   CoreFoundation                	0x000000019bcb054c _CFRunLoopRunSpecificWithOptions + 532 (:-1)
+8   Foundation                    	0x0000000198ef6cf0 -[NSRunLoop(NSRunLoop) runMode:beforeDate:] + 212 (:-1)
+9   Foundation                    	0x0000000198ef6bd8 -[NSRunLoop(NSRunLoop) runUntilDate:] + 64 (:-1)
+10  UIKitCore                     	0x00000001a19aaeac -[UIEventFetcher threadMain] + 420 (:-1)
+11  Foundation                    	0x0000000198f7a914 __NSThread__start__ + 732 (:-1)
+12  libsystem_pthread.dylib       	0x00000001fb646438 _pthread_start + 136 (:-1)
+13  libsystem_pthread.dylib       	0x00000001fb6428cc thread_start + 8 (:-1)
+
+Thread 9 name:
+Thread 9:
+0   libsystem_kernel.dylib        	0x000000024b307120 __ulock_wait + 8 (:-1)
+1   libdispatch.dylib             	0x00000001d67c25d8 _dispatch_thread_main_event_wait_slow + 76 (:-1)
+2   libdispatch.dylib             	0x00000001d67d064c _dispatch_thread_main_event_wait + 24 (:-1)
+3   libdispatch.dylib             	0x00000001d67d064c __DISPATCH_WAIT_FOR_QUEUE__ + 464 (:-1)
+4   libdispatch.dylib             	0x00000001d67d0178 _dispatch_sync_f_slow + 140 (:-1)
+5   libsystem_trace.dylib         	0x00000001c1cec1b8 _os_state_request_for_self_impl + 288 (:-1)
+6   libsystem_trace.dylib         	0x00000001c1cec1b8 ___os_state_request_for_self_block_invoke + 372 (:-1)
+7   libdispatch.dylib             	0x00000001d67c09a8 _dispatch_call_block_and_release + 32 (:-1)
+8   libdispatch.dylib             	0x00000001d67da1e4 _dispatch_client_callout + 16 (:-1)
+9   libdispatch.dylib             	0x00000001d67c8fb0 _dispatch_continuation_invoke_inline + 136 (:-1)
+10  libdispatch.dylib             	0x00000001d67c8fb0 _dispatch_continuation_pop_inline + 136 (:-1)
+11  libdispatch.dylib             	0x00000001d67c8fb0 _dispatch_lane_drain + 700 (:-1)
+12  libdispatch.dylib             	0x00000001d67c8fb0 _dispatch_lane_serial_drain + 740 (:-1)
+13  libdispatch.dylib             	0x00000001d67c9ae4 _dispatch_lane_invoke2 + 52 (:-1)
+14  libdispatch.dylib             	0x00000001d67c9ae4 _dispatch_queue_class_invoke + 400 (:-1)
+15  libdispatch.dylib             	0x00000001d67c9ae4 _dispatch_lane_invoke + 448 (:-1)
+16  libdispatch.dylib             	0x00000001d67d3dac _dispatch_root_queue_drain_deferred_wlh + 284 (:-1)
+17  libdispatch.dylib             	0x00000001d67d36ac _dispatch_wlh_worker_thread + 520 (:-1)
+18  libdispatch.dylib             	0x00000001d67d36ac _dispatch_workloop_worker_thread + 720 (:-1)
+19  libsystem_pthread.dylib       	0x00000001fb6433b0 _pthread_wqthread + 292 (:-1)
+20  libsystem_pthread.dylib       	0x00000001fb6428c0 start_wqthread + 8 (:-1)
+
+
+Thread 0 crashed with ARM Thread State (64-bit):
+    x0: 0x0000000000000000   x1: 0x0000000000000000   x2: 0x0000000000000000   x3: 0x0000000000000000
+    x4: 0x000000019894dcd3   x5: 0x000000016f673c10   x6: 0x000000000000006e   x7: 0xfffff0003ffff800
+    x8: 0x2adabd86c46aa6dc   x9: 0x2adabd84c12f471c  x10: 0x0000000000000002  x11: 0x00000000fffffffd
+   x12: 0x0000000000000000  x13: 0x0000000000000000  x14: 0x0000000000000000  x15: 0x0000000000000000
+   x16: 0x0000000000000148  x17: 0x000000020545e1c0  x18: 0x0000000000000000  x19: 0x0000000000000006
+   x20: 0x0000000000000103  x21: 0x000000020545e2a0  x22: 0x00000002023c4000  x23: 0x0000000000000000
+   x24: 0x0000000000000000  x25: 0x00000002054e3000  x26: 0x0000000202558000  x27: 0x000000002b870064
+   x28: 0x0000000000000010   fp: 0x000000016f673b80   lr: 0x00000001fb6497dc
+    sp: 0x000000016f673b60   pc: 0x000000024b30b1d0 cpsr: 0x40001000
+   esr: 0x56000080 (Syscall)
+
+
+Binary Images:
+        0x100788000 -         0x10079bfff App arm64  <6b1db20691e73a6fa720f82dad1b877f> /private/var/containers/Bundle/Application/C93501C6-1A9D-4F6E-9F0A-836D14D0E2B7/App.app/App
+        0x1007d0000 -         0x1007dbfff CapacitorApp arm64  <942eef8ad28b383aad644491c1ae13aa> /private/var/containers/Bundle/Application/C93501C6-1A9D-4F6E-9F0A-836D14D0E2B7/App.app/Frameworks/CapacitorApp.framework/CapacitorApp
+        0x1008a0000 -         0x1008abfff CapacitorHaptics arm64  <537a998f39f2307999c46bdfaeb56bcf> /private/var/containers/Bundle/Application/C93501C6-1A9D-4F6E-9F0A-836D14D0E2B7/App.app/Frameworks/CapacitorHaptics.framework/CapacitorHaptics
+        0x100940000 -         0x10099ffff Capacitor arm64  <84af3af193043e87bcdcf222453064b6> /private/var/containers/Bundle/Application/C93501C6-1A9D-4F6E-9F0A-836D14D0E2B7/App.app/Frameworks/Capacitor.framework/Capacitor
+        0x100a44000 -         0x100a5ffff CapacitorCamera arm64  <b0c9125d57623b5a823b842330d17175> /private/var/containers/Bundle/Application/C93501C6-1A9D-4F6E-9F0A-836D14D0E2B7/App.app/Frameworks/CapacitorCamera.framework/CapacitorCamera
+        0x100a94000 -         0x100a9bfff CapacitorKeyboard arm64  <12dfc77fbf1233bca405aa2106d42b4b> /private/var/containers/Bundle/Application/C93501C6-1A9D-4F6E-9F0A-836D14D0E2B7/App.app/Frameworks/CapacitorKeyboard.framework/CapacitorKeyboard
+        0x100ab0000 -         0x100abffff CapacitorPushNotifications arm64  <a0a8db94767d30a58f6f895679e04f4a> /private/var/containers/Bundle/Application/C93501C6-1A9D-4F6E-9F0A-836D14D0E2B7/App.app/Frameworks/CapacitorPushNotifications.framework/CapacitorPushNotifications
+        0x100ae4000 -         0x100aeffff CapacitorStatusBar arm64  <a915923fcf5f3958a117b59d4ad5182e> /private/var/containers/Bundle/Application/C93501C6-1A9D-4F6E-9F0A-836D14D0E2B7/App.app/Frameworks/CapacitorStatusBar.framework/CapacitorStatusBar
+        0x100b08000 -         0x100b13fff Cordova arm64  <c10100b9a26c34d2b3a38323a65c6322> /private/var/containers/Bundle/Application/C93501C6-1A9D-4F6E-9F0A-836D14D0E2B7/App.app/Frameworks/Cordova.framework/Cordova
+        0x100b30000 -         0x100b3ffff FBLPromises arm64  <05cc4731dc073d7191ca77c3e2a7a83b> /private/var/containers/Bundle/Application/C93501C6-1A9D-4F6E-9F0A-836D14D0E2B7/App.app/Frameworks/FBLPromises.framework/FBLPromises
+        0x100b60000 -         0x100b6ffff FirebaseCore arm64  <9a6b366b47773e65a608dddcb78f5011> /private/var/containers/Bundle/Application/C93501C6-1A9D-4F6E-9F0A-836D14D0E2B7/App.app/Frameworks/FirebaseCore.framework/FirebaseCore
+        0x100b90000 -         0x100babfff FirebaseCoreInternal arm64  <996052ddd16e31aaa077869899e31ed5> /private/var/containers/Bundle/Application/C93501C6-1A9D-4F6E-9F0A-836D14D0E2B7/App.app/Frameworks/FirebaseCoreInternal.framework/FirebaseCoreInternal
+        0x100bec000 -         0x100c03fff FirebaseInstallations arm64  <294b975b0b0b3bc0bc68fb2328199b61> /private/var/containers/Bundle/Application/C93501C6-1A9D-4F6E-9F0A-836D14D0E2B7/App.app/Frameworks/FirebaseInstallations.framework/FirebaseInstallations
+        0x100c30000 -         0x100c63fff FirebaseMessaging arm64  <6f82fce72b1f3974a731913714d9a865> /private/var/containers/Bundle/Application/C93501C6-1A9D-4F6E-9F0A-836D14D0E2B7/App.app/Frameworks/FirebaseMessaging.framework/FirebaseMessaging
+        0x100cb4000 -         0x100cd7fff GoogleDataTransport arm64  <e1eb068dccf23732967e19d84dcc6407> /private/var/containers/Bundle/Application/C93501C6-1A9D-4F6E-9F0A-836D14D0E2B7/App.app/Frameworks/GoogleDataTransport.framework/GoogleDataTransport
+        0x100d14000 -         0x100d2ffff GoogleUtilities arm64  <b9d20d1c66b733e68ee3150f46315ff9> /private/var/containers/Bundle/Application/C93501C6-1A9D-4F6E-9F0A-836D14D0E2B7/App.app/Frameworks/GoogleUtilities.framework/GoogleUtilities
+        0x100d60000 -         0x100d67fff nanopb arm64  <75ff7df3ab3f348085801dfa19eb0c01> /private/var/containers/Bundle/Application/C93501C6-1A9D-4F6E-9F0A-836D14D0E2B7/App.app/Frameworks/nanopb.framework/nanopb
+        0x101160000 -         0x10116bfff libobjc-trampolines.dylib arm64e  <4e35b543655f3a1ab4b13e9e096a5117> /private/preboot/Cryptexes/OS/usr/lib/libobjc-trampolines.dylib
+        0x19880c000 -         0x19885d47f libobjc.A.dylib arm64e  <37a0b77b73433f618d0e2f755e18378c> /usr/lib/libobjc.A.dylib
+        0x198891000 -         0x19893647f dyld arm64e  <cd657c6dc056377aa774f3454b3789d0> /usr/lib/dyld
+        0x198937000 -         0x19895159f libc++abi.dylib arm64e  <ce41b5c765943e08a42d828a58ac2279> /usr/lib/libc++abi.dylib
+        0x198eec000 -         0x199d9c6df Foundation arm64e  <7dd1b1175b3b310d83a89d62217cf230> /System/Library/Frameworks/Foundation.framework/Foundation
+        0x19bc82000 -         0x19c21ed9f CoreFoundation arm64e  <d4b2ad580a743c80bc59fd4d54b64c48> /System/Library/Frameworks/CoreFoundation.framework/CoreFoundation
+        0x1a18c4000 -         0x1a3e0763f UIKitCore arm64e  <aa09c382a5a138b08cf4c8476216104f> /System/Library/PrivateFrameworks/UIKitCore.framework/UIKitCore
+        0x1a7800000 -         0x1a787f5ff libsystem_c.dylib arm64e  <6afdb73de33c354c80f321391c566a1f> /usr/lib/system/libsystem_c.dylib
+        0x1b071b000 -         0x1b076c65f libxpc.dylib arm64e  <43fc9ff9f64038ca9a4501184971ec86> /usr/lib/system/libxpc.dylib
+        0x1b4238000 -         0x1b42bcd5f BoardServices arm64e  <6afc7a8e47353bb0974b384df8225544> /System/Library/PrivateFrameworks/BoardServices.framework/BoardServices
+        0x1bceea000 -         0x1bcfcd07f FrontBoardServices arm64e  <72205b216abf3dab9f71b3ba443e0879> /System/Library/PrivateFrameworks/FrontBoardServices.framework/FrontBoardServices
+        0x1c1ce2000 -         0x1c1d023bf libsystem_trace.dylib arm64e  <51233e02b0ac3ad3828283ab7a3fb72c> /usr/lib/system/libsystem_trace.dylib
+        0x1d67bf000 -         0x1d68055ff libdispatch.dylib arm64e  <b0ce8e333c76374c8687d9e3891b56d8> /usr/lib/system/libdispatch.dylib
+        0x1fb642000 -         0x1fb64e4ef libsystem_pthread.dylib arm64e  <f0312f3fd5703058abff4be7ae8f15f1> /usr/lib/system/libsystem_pthread.dylib
+        0x241c90000 -         0x241c987bf GraphicsServices arm64e  <51b3c5042eef3fe0bf24ea3572976ce9> /System/Library/PrivateFrameworks/GraphicsServices.framework/GraphicsServices
+        0x24b300000 -         0x24b33bb2f libsystem_kernel.dylib arm64e  <18f4f3fa281c35e4b48486531f7ce084> /usr/lib/system/libsystem_kernel.dylib
+
+EOF

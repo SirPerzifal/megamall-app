@@ -115,11 +115,11 @@ const App: React.FC = () => {
           <IonTabs>
             <IonRouterOutlet>
               <Route exact path="/login">
-                {/* {uid !== null ? (
+                {uid !== null ? (
                   <Redirect to="/home" />
                 ) : (
-                  )} */}
-                <LoginPage />
+                  <LoginPage />
+                )}
               </Route>
               <Route exact path="/signup">
                 <RegisterPage />
@@ -227,15 +227,11 @@ const App: React.FC = () => {
                 <IonLabel>Privileges</IonLabel>
               </IonTabButton>
 
-              <IonTabButton></IonTabButton>
-              {/* <IonTabButton className="cta-button" tab="getPoint" href="/point">
-              <IonIcon aria-hidden="true" icon={qrCodeOutline} />
-              <IonLabel>Get Point</IonLabel>
-            </IonTabButton>
-            <IonTabButton style={{ opacity: "0" }} href="/point">
-              <IonIcon aria-hidden="true" icon={qrCodeOutline} />
-              <IonLabel>Get Point</IonLabel>
-            </IonTabButton> */}
+              {/* Spacer for center QR fab — disabled so it does not steal tab selection */}
+              <IonTabButton tab="point-spacer" href="/point" disabled aria-hidden="true" style={{ opacity: 0, pointerEvents: "none" }}>
+                <IonIcon aria-hidden="true" icon={qrCodeOutline} />
+                <IonLabel>Get Point</IonLabel>
+              </IonTabButton>
               <IonTabButton tab="directories" href="/directories">
                 <IonIcon aria-hidden="true" icon={storefront} />
                 <IonLabel>Directory</IonLabel>

@@ -1,7 +1,6 @@
 import { postRequest } from "../service/axios-api";
-import { Storage } from '@ionic/storage';
+import storage, { ensureStorage } from "./storageClient";
 
-const storage = new Storage();
 const AccessToken = async () => {
     try {
         const data = {
@@ -11,11 +10,10 @@ const AccessToken = async () => {
 
         const res = await postRequest('/access-token', data)
         const token = res?.data?.result?.access_token
-        if (token !== undefined ) {
-            await storage.create();
+        if (token !== undefined) {
+            await ensureStorage();
             await storage.remove('token');
             await storage.set('token', token);
-            // await storage.set('token-expiry', )
             return token
         }
     } catch (error) {

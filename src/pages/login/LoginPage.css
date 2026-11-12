@@ -19,3 +19,15 @@
 .ion-powered-text {
   bottom: 40px;
 }
+
+.ion-password-input {
+  --padding-end: 48px;
+}
+
+.ion-password-toggle {
+  margin: 0;
+  height: 100%;
+  z-index: 2;
+  position: relative;
+  pointer-events: auto;
+}

@@ -152,30 +152,25 @@ const PrivilegesPage: React.FC = () => {
   }
 
   useIonViewWillEnter(async () => {
+    const token = await StorageAccessToken()
     const storagePrivileges = await StoragePrivileges()
     const storagePrivilegesCategories = await StoragePrivilegesCategories()
     const storageHeader = await StorageHeader()
 
-    const token = await StorageAccessToken()
-    const uid = await StorageUser()
     window.localStorage.setItem("categoryFilter", "all")
     setUserInput("")
+    setCategoryFilter("all")
 
-    if (storagePrivileges === null) {
+    if (!storagePrivileges || !storagePrivilegesCategories) {
       setIsLoading(true)
       await getPrivileges(token)
     } else {
       setPrivileges(storagePrivileges)
-    }
-
-    if (storagePrivilegesCategories === null) {
-      setIsLoading(true)
-      await getPrivileges(token)
-    } else {
       setPrivilegesCategories(storagePrivilegesCategories)
+      setIsLoading(false)
     }
 
-    if (storageHeader === null) {
+    if (!storageHeader) {
       getHeaderSrc(token)
     } else {
       setHeaderSrc(storageHeader)

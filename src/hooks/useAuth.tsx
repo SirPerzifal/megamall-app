@@ -13,12 +13,12 @@ export const useAuth = () => {
         getUser()
     }, []);
 
-    const login = (user: string | null) => {
-        addUser(user);
+    const login = async (user: string | null) => {
+        await addUser(user);
     };
 
-    const logout = () => {
-        removeUser();
+    const logout = async () => {
+        await removeUser();
     };
 
     return { uid, login, logout, setUid };

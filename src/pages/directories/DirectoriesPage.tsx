@@ -143,37 +143,33 @@ const DirectoriesPage: React.FC = () => {
   }
 
   useIonViewWillEnter(async () => {
-    // const user = await StorageUserData()
+    const token = await StorageAccessToken()
     const storageFacilities = await StorageFacilities()
     const storageCategories = await StorageCategories()
     const storageFacilitiesCategories = await StorageFacilitiesCategories()
     const storageHeader = await StorageHeader()
-    // const promotions = await StorageHomePromotions()
 
-    const token = await StorageAccessToken()
-    const uid = await StorageUser()
-
-    if (storageFacilities === null) {
-      // setIsLoading(true)
+    if (!storageFacilities) {
       await getFacilities(token)
     } else {
       setFacilities(storageFacilities)
     }
 
-    if (storageCategories === null) {
+    if (!storageCategories) {
       setIsLoading(true)
       await getDirectories(token)
     } else {
       setCategories(storageCategories)
+      setIsLoading(false)
     }
 
-    if (storageFacilitiesCategories === null) {
+    if (!storageFacilitiesCategories) {
       await getFacilitiesCategories(token)
     } else {
       setFacilitiesCategories(storageFacilitiesCategories)
     }
 
-    if (storageHeader === null) {
+    if (!storageHeader) {
       getHeaderSrc(token)
     } else {
       setHeaderSrc(storageHeader)

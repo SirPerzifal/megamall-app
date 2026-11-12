@@ -1,15 +1,6 @@
-import { postRequest } from "../service/axios-api";
-import { Storage } from '@ionic/storage';
 import AccessToken from "./useAccessToken";
 import { IUser } from "../pages/home/HomePage";
-const storage = new Storage();
-let initPromise: Promise<Storage> | null = null;
-const ensureStorage = async () => {
-    if (!initPromise) {
-        initPromise = storage.create();
-    }
-    return await initPromise;
-};
+import storage, { ensureStorage } from "./storageClient";
 
 const StorageAccessToken = async () => {
     try {
@@ -31,25 +22,27 @@ const StorageAccessToken = async () => {
 
         if (!token) {
             token = await AccessToken()
-            return token
+            return token || null
         }
         return token
     } catch (error) {
-        return false
+        return null
     }
 };
 
 const StorageUser = async () => {
     try {
+        await ensureStorage();
         const uid = await storage.get('user');
-        return uid
+        return uid ?? null
     } catch (error) {
-        return false
+        return null
     }
 };
 
 const setStorageUser = async (uid: number) => {
     try {
+        await ensureStorage();
         await storage.set('user', uid);
     } catch (error) {
         return false
@@ -58,17 +51,17 @@ const setStorageUser = async (uid: number) => {
 
 const StorageUserAuth = async () => {
     try {
+        await ensureStorage();
         const user = await storage.get('user-auth');
-        if (user) {
-            return user
-        }
+        return user ?? null
     } catch (error) {
-        return false
+        return null
     }
 };
 
 const setStorageUserAuth = async (user: string | null) => {
     try {
+        await ensureStorage();
         await storage.set('user-auth', user);
     } catch (error) {
         return false
@@ -77,6 +70,7 @@ const setStorageUserAuth = async (user: string | null) => {
 
 const removeStorageUserAuth = async () => {
     try {
+        await ensureStorage();
         await storage.remove('user-auth');
     } catch (error) {
         return false
@@ -85,6 +79,7 @@ const removeStorageUserAuth = async () => {
 
 const setStorageUserData = async (user: IUser) => {
     try {
+        await ensureStorage();
         await storage.set('user-data', user)
     } catch (error) {
         return false
@@ -93,8 +88,19 @@ const setStorageUserData = async (user: IUser) => {
 
 const StorageUserData = async () => {
     try {
+        await ensureStorage();
         const user = await storage.get('user-data');
-        return user
+        return user ?? null
+    } catch (error) {
+        return null
+    }
+}
+
+const removeStorageUserData = async () => {
+    try {
+        await ensureStorage();
+        await storage.remove('user-data');
+        await storage.remove('user-qr');
     } catch (error) {
         return false
     }
@@ -102,6 +108,7 @@ const StorageUserData = async () => {
 
 const setStorageHomeBanner = async (banner: Array<Object>) => {
     try {
+        await ensureStorage();
         await storage.set('home-banner', banner)
     } catch (error) {
         return false
@@ -110,15 +117,17 @@ const setStorageHomeBanner = async (banner: Array<Object>) => {
 
 const StorageHomeBanner = async () => {
     try {
+        await ensureStorage();
         const banner = await storage.get('home-banner');
-        return banner
+        return banner ?? null
     } catch (error) {
-        return false
+        return null
     }
 }
 
 const setStorageHomePromotions = async (promotions: Array<Object>) => {
     try {
+        await ensureStorage();
         await storage.set('home-promotions', promotions)
     } catch (error) {
         return false
@@ -127,18 +136,20 @@ const setStorageHomePromotions = async (promotions: Array<Object>) => {
 
 const StorageHomePromotions = async (isLimited: boolean) => {
     try {
+        await ensureStorage();
         const promotions = await storage.get('home-promotions');
-        if (isLimited && promotions !== null) {
+        if (isLimited && promotions !== null && Array.isArray(promotions)) {
             return promotions.filter((val: any, i: any) => i < 5)
         }
-        return promotions
+        return promotions ?? null
     } catch (error) {
-        return false
+        return null
     }
 }
 
 const setStorageHeader = async (headerSrc: string) => {
     try {
+        await ensureStorage();
         await storage.set('home-header', headerSrc)
     } catch (error) {
         return false
@@ -147,16 +158,18 @@ const setStorageHeader = async (headerSrc: string) => {
 
 const StorageHeader = async () => {
     try {
+        await ensureStorage();
         const headerSrc = await storage.get('home-header');
-        return headerSrc
+        return headerSrc ?? null
     } catch (error) {
-        return false
+        return null
     }
 }
 
 
 const setStorageHomePointItems = async (items: Array<Object>) => {
     try {
+        await ensureStorage();
         await storage.set('home-point-items', items)
     } catch (error) {
         return false
@@ -165,18 +178,20 @@ const setStorageHomePointItems = async (items: Array<Object>) => {
 
 const StorageHomePointItems = async (isLimited: boolean) => {
     try {
+        await ensureStorage();
         const items = await storage.get('home-point-items');
-        if (isLimited && items !== null) {
+        if (isLimited && items !== null && Array.isArray(items)) {
             return items.filter((val: any, i: any) => i < 5)
         }
-        return items
+        return items ?? null
     } catch (error) {
-        return false
+        return null
     }
 }
 
 const setStoragePrivileges = async (privileges: Array<Object>) => {
     try {
+        await ensureStorage();
         await storage.set('privileges', privileges)
     } catch (error) {
         return false
@@ -185,15 +200,17 @@ const setStoragePrivileges = async (privileges: Array<Object>) => {
 
 const StoragePrivileges = async () => {
     try {
+        await ensureStorage();
         const privileges = await storage.get('privileges');
-        return privileges
+        return privileges ?? null
     } catch (error) {
-        return false
+        return null
     }
 }
 
 const setStoragePrivilegesCategories = async (categories: Array<string>) => {
     try {
+        await ensureStorage();
         await storage.set('privileges-categories', categories)
     } catch (error) {
         return false
@@ -202,15 +219,17 @@ const setStoragePrivilegesCategories = async (categories: Array<string>) => {
 
 const StoragePrivilegesCategories = async () => {
     try {
+        await ensureStorage();
         const categories = await storage.get('privileges-categories');
-        return categories
+        return categories ?? null
     } catch (error) {
-        return false
+        return null
     }
 }
 
 const setStorageFacilities = async (facilities: Array<Object>) => {
     try {
+        await ensureStorage();
         await storage.set('facilities', facilities)
     } catch (error) {
         return false
@@ -219,15 +238,17 @@ const setStorageFacilities = async (facilities: Array<Object>) => {
 
 const StorageFacilities = async () => {
     try {
+        await ensureStorage();
         const facilities = await storage.get('facilities');
-        return facilities
+        return facilities ?? null
     } catch (error) {
-        return false
+        return null
     }
 }
 
 const setStorageCategories = async (categories: Array<Object>) => {
     try {
+        await ensureStorage();
         await storage.set('ecommerce-categories', categories)
     } catch (error) {
         return false
@@ -236,15 +257,17 @@ const setStorageCategories = async (categories: Array<Object>) => {
 
 const StorageCategories = async () => {
     try {
+        await ensureStorage();
         const categories = await storage.get('ecommerce-categories');
-        return categories
+        return categories ?? null
     } catch (error) {
-        return false
+        return null
     }
 }
 
 const setStorageFacilitiesCategories = async (categories: Array<Object>) => {
     try {
+        await ensureStorage();
         await storage.set('facilities-categories', categories)
     } catch (error) {
         return false
@@ -253,15 +276,17 @@ const setStorageFacilitiesCategories = async (categories: Array<Object>) => {
 
 const StorageFacilitiesCategories = async () => {
     try {
+        await ensureStorage();
         const categories = await storage.get('facilities-categories');
-        return categories
+        return categories ?? null
     } catch (error) {
-        return false
+        return null
     }
 }
 
 const setStoragePointHistories = async (pointHistories: Array<Object>) => {
     try {
+        await ensureStorage();
         await storage.set('point-histories', pointHistories)
     } catch (error) {
         return false
@@ -270,16 +295,18 @@ const setStoragePointHistories = async (pointHistories: Array<Object>) => {
 
 const StoragePointHistories = async () => {
     try {
+        await ensureStorage();
         const pointHistories = await storage.get('point-histories');
-        return pointHistories
+        return pointHistories ?? null
     } catch (error) {
-        return false
+        return null
     }
 }
 
 
 const setStorageTenants = async (tenants: Array<Object>) => {
     try {
+        await ensureStorage();
         await storage.set('tenants', tenants)
     } catch (error) {
         return false
@@ -288,16 +315,18 @@ const setStorageTenants = async (tenants: Array<Object>) => {
 
 const StorageTenants = async () => {
     try {
+        await ensureStorage();
         const tenants = await storage.get('tenants');
-        return tenants
+        return tenants ?? null
     } catch (error) {
-        return false
+        return null
     }
 }
 
 
 const setStorageUserQr = async (source: string) => {
     try {
+        await ensureStorage();
         await storage.set('user-qr', source)
     } catch (error) {
         return false
@@ -306,16 +335,18 @@ const setStorageUserQr = async (source: string) => {
 
 const StorageUserQr = async () => {
     try {
+        await ensureStorage();
         const qrSource = await storage.get('user-qr');
-        return qrSource
+        return qrSource ?? null
     } catch (error) {
-        return false
+        return null
     }
 }
 
 
 const clearStorage = async () => {
     try {
+        await ensureStorage();
         await storage.clear()
         return true
     } catch (error) {
@@ -325,6 +356,7 @@ const clearStorage = async () => {
 
 const checkStorage = async () => {
     try {
+        await ensureStorage();
         storage.forEach((key, value, index) => {
             console.log(key, '====> KEY')
             console.log(value, '====> VALUE')
@@ -341,6 +373,7 @@ const useStorage = {
     setStorageUser,
     setStorageUserData,
     StorageUserData,
+    removeStorageUserData,
     setStorageHomeBanner,
     StorageHomeBanner,
     setStorageHomePromotions,
@@ -369,12 +402,8 @@ const useStorage = {
     StoragePrivilegesCategories,
     setStoragePrivilegesCategories,
     setStorageHeader,
-    StorageHeader
+    StorageHeader,
+    ensureStorage,
 }
 
-// const useStorage = () => {
-//     return (
-//     )
-// }
-
-export default useStorage
+export default useStorage;

@@ -1,3 +1,15 @@
 ion-img::part(image) {
   border-radius: 10px;
 }
+
+.ion-notification-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 8px 16px 0;
+  line-height: 0;
+  cursor: pointer;
+  z-index: 2;
+  position: relative;
+}

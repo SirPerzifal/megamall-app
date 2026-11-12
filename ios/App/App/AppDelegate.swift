@@ -8,8 +8,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
-        FirebaseApp.configure()
+        // Avoid FIRApp configure abort when GoogleService-Info.plist is missing/invalid.
+        if FirebaseApp.app() == nil,
+           let plistPath = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist"),
+           let options = FirebaseOptions(contentsOfFile: plistPath) {
+            FirebaseApp.configure(options: options)
+        } else if FirebaseApp.app() == nil {
+            NSLog("[Megamall] GoogleService-Info.plist missing or invalid; skipping FirebaseApp.configure()")
+        }
         return true
     }
 
