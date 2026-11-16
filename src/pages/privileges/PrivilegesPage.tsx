@@ -36,16 +36,39 @@ import { postRequest } from "../../service/axios-api";
 const DEFAULT_PRIVILEGES_CATEGORIES = ["Semua", "Fashion", "F&B", "Beauty", "Lifestyle", "Kids"];
 
 const PrivilegesPage: React.FC = () => {
-  const { StorageAccessToken, setStorageHeader, StorageHeader, setStoragePrivileges, StoragePrivileges, StoragePrivilegesCategories, setStoragePrivilegesCategories } = useStorage
+  const { StorageAccessToken, setStorageHeader, StorageHeader, setStoragePrivileges, StoragePrivileges, StoragePrivilegesCategories, setStoragePrivilegesCategories, StorageCategories, setStorageCategories } = useStorage
 
   const modal = useRef<HTMLIonModalElement>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [privileges, setPrivileges] = useState<Array<object>>([])
-  const [privilegesCategories, setPrivilegesCategories] = useState<Array<string>>([])
+  const [privilegesCategories, setPrivilegesCategories] = useState<Array<string>>(DEFAULT_PRIVILEGES_CATEGORIES)
   const [userInput, setUserInput] = useState<string>('')
   const [isSearching, setIsSearching] = useState<boolean>(false)
   const [categoryFilter, setCategoryFilter] = useState(window.localStorage.getItem("categoryFilter"))
   const [headerSrc, setHeaderSrc] = useState<string | undefined>('')
+
+  const getCategories = async (token?: string | null) => {
+    try {
+      const activeToken = token || (await StorageAccessToken());
+      if (activeToken) {
+        const data = { access_token: activeToken };
+        const res = await postRequest('/ecommerce-categories?parent=shop&type=main', data);
+        const list = res?.data?.result?.data;
+        if (Array.isArray(list) && list.length > 0) {
+          setStorageCategories(list);
+          const names = list.map((item: any) => item.name).filter(Boolean);
+          const formatted = [
+            "Semua",
+            ...names.filter((n: string) => n.toLowerCase() !== "all" && n.toLowerCase() !== "semua"),
+          ];
+          setPrivilegesCategories(formatted);
+          setStoragePrivilegesCategories(formatted);
+        }
+      }
+    } catch (err: any) {
+      console.log(err);
+    }
+  };
 
   const getHeaderSrc = async (token?: string | null) => {
     try {
@@ -167,24 +190,39 @@ const PrivilegesPage: React.FC = () => {
     const token = await StorageAccessToken()
     const storagePrivileges = await StoragePrivileges()
     const storagePrivilegesCategories = await StoragePrivilegesCategories()
+    const cachedCategories = await StorageCategories()
     const storageHeader = await StorageHeader()
 
     window.localStorage.setItem("categoryFilter", "all")
     setUserInput("")
     setCategoryFilter("all")
 
-    if (!storagePrivileges || !storagePrivilegesCategories || storagePrivilegesCategories.length === 0) {
-      setIsLoading(true)
-      await getPrivileges(token)
+    if (cachedCategories && Array.isArray(cachedCategories) && cachedCategories.length > 0) {
+      const names = cachedCategories.map((item: any) => item.name).filter(Boolean);
+      const formatted = [
+        "Semua",
+        ...names.filter((n: string) => n.toLowerCase() !== "all" && n.toLowerCase() !== "semua"),
+      ];
+      setPrivilegesCategories(formatted);
+    } else if (storagePrivilegesCategories && storagePrivilegesCategories.length > 0) {
+      const formatted = storagePrivilegesCategories.includes("Semua")
+        ? storagePrivilegesCategories
+        : ["Semua", ...storagePrivilegesCategories.filter((c: string) => c.toLowerCase() !== "all" && c.toLowerCase() !== "semua")];
+      setPrivilegesCategories(formatted);
     } else {
-      setPrivileges(storagePrivileges)
-      setPrivilegesCategories(
-        storagePrivilegesCategories.length > 0
-          ? storagePrivilegesCategories
-          : DEFAULT_PRIVILEGES_CATEGORIES
-      )
-      setIsLoading(false)
+      setPrivilegesCategories(DEFAULT_PRIVILEGES_CATEGORIES);
     }
+
+    if (!storagePrivileges || storagePrivileges.length === 0) {
+      setIsLoading(true);
+      await getPrivileges(token);
+    } else {
+      setPrivileges(storagePrivileges);
+      setIsLoading(false);
+      getPrivileges(token);
+    }
+
+    getCategories(token);
 
     if (storageHeader) {
       setHeaderSrc(storageHeader);

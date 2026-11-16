@@ -31,7 +31,12 @@ export const fetchActivePromotions = async (
           access_token: token,
         });
         const detailDate = detailRes?.data?.result?.date || "";
-        return { ...promo, date: detailDate };
+        const detailCategoryIds = detailRes?.data?.result?.category_ids;
+        return {
+          ...promo,
+          date: detailDate,
+          category_ids: promo?.category_ids || detailCategoryIds || [],
+        };
       } catch {
         return promo;
       }

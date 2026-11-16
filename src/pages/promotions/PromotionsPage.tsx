@@ -48,17 +48,40 @@ import { fetchActivePromotions } from "../../service/promotions";
 import useStorage from "../../hooks/useStorage";
 import { filterActivePromotions } from "../../utils/promotionDate";
 
-const PROMOTION_CATEGORIES = ["Semua", "Fashion", "F&B", "Beauty", "Lifestyle", "Kids"];
+const DEFAULT_PROMOTION_CATEGORIES = ["Semua", "Fashion", "F&B", "Beauty", "Lifestyle", "Kids"];
 
 const PromotionsPage: React.FC = () => {
   const modal = useRef<HTMLIonModalElement>(null);
-  const { StorageAccessToken, setStorageAllPromotions, StorageAllPromotions, StorageHomePromotions, StorageHeader, setStorageHeader } = useStorage
+  const { StorageAccessToken, setStorageAllPromotions, StorageAllPromotions, StorageHomePromotions, StorageHeader, setStorageHeader, StorageCategories, setStorageCategories } = useStorage
   const [promotions, setPromotions] = useState<Array<object>>([])
   const [isPromotionsLoading, setIsPromotionsLoading] = useState<boolean>(false)
   const [userInput, setUserInput] = useState<string>('')
   const [categoryFilter, setCategoryFilter] = useState<string>('all')
+  const [categories, setCategories] = useState<Array<string>>(DEFAULT_PROMOTION_CATEGORIES)
   const [isSearching, setIsSearching] = useState<boolean>(false)
   const [headerSrc, setHeaderSrc] = useState<string | undefined>('')
+
+  const getCategories = async (token?: string | null) => {
+    try {
+      const activeToken = token || (await StorageAccessToken());
+      if (activeToken) {
+        const data = { access_token: activeToken };
+        const res = await postRequest('/ecommerce-categories?parent=shop&type=main', data);
+        const list = res?.data?.result?.data;
+        if (Array.isArray(list) && list.length > 0) {
+          setStorageCategories(list);
+          const names = list.map((item: any) => item.name).filter(Boolean);
+          const formatted = [
+            "Semua",
+            ...names.filter((n: string) => n.toLowerCase() !== "all" && n.toLowerCase() !== "semua"),
+          ];
+          setCategories(formatted);
+        }
+      }
+    } catch (err: any) {
+      console.log(err);
+    }
+  };
 
   const getHeaderSrc = async (token?: string | null) => {
     try {
@@ -137,6 +160,16 @@ const PromotionsPage: React.FC = () => {
     }
 
     await getPromotions(token)
+
+    const cachedCategories = await StorageCategories();
+    if (cachedCategories && Array.isArray(cachedCategories) && cachedCategories.length > 0) {
+      const names = cachedCategories.map((item: any) => item.name).filter(Boolean);
+      setCategories([
+        "Semua",
+        ...names.filter((n: string) => n.toLowerCase() !== "all" && n.toLowerCase() !== "semua"),
+      ]);
+    }
+    getCategories(token);
 
     if (storageHeader) {
       setHeaderSrc(storageHeader);
@@ -250,7 +283,7 @@ const PromotionsPage: React.FC = () => {
           </IonHeader>
           <IonContent className="ion-padding">
             <IonList lines="full">
-              {PROMOTION_CATEGORIES.map((value, index) => {
+              {categories.map((value, index) => {
                 const isSelected =
                   categoryFilter === value.toLowerCase() ||
                   (value.toLowerCase() === "semua" && categoryFilter === "all");
