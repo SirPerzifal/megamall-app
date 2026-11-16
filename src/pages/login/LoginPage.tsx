@@ -4,6 +4,7 @@ import {
   IonButton,
   IonContent,
   IonGrid,
+  IonIcon,
   IonImg,
   IonInput,
   IonLoading,
@@ -21,7 +22,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { AuthProvider } from "../../context/AuthContext";
 import { App } from '@capacitor/app';
 import { useHistory } from "react-router-dom";
-import PasswordField from "../../components/PasswordField/PasswordField";
+import { eyeOffOutline, eyeOutline } from "ionicons/icons";
 
 
 const LoginPage: React.FC = () => {
@@ -30,6 +31,7 @@ const LoginPage: React.FC = () => {
   const { setIsGuest } = useContext(AuthProvider);
   const [phoneNumber, setPhoneNumber] = useState<string | null>(null)
   const [password, setPassword] = useState<string>('')
+  const [showPassword, setShowPassword] = useState<boolean>(false)
   const [accessToken, setAccessToken] = useState<string>('')
   const [isError, setIsError] = useState<boolean>(false)
   const [errorMessage, setErrorMessage] = useState<string>('')
@@ -153,7 +155,6 @@ const LoginPage: React.FC = () => {
           <IonRow>
             <IonInput
               label="NOMOR PONSEL"
-              // className="ion-custom-input ion-invalid ion-touched"
               className="ion-custom-input"
               labelPlacement="floating"
               placeholder="masukkan nomor ponsel"
@@ -162,13 +163,33 @@ const LoginPage: React.FC = () => {
               type="number"
             ></IonInput>
           </IonRow>
-          <IonRow>
-            <PasswordField
+          <IonRow className="ion-position-relative ion-align-items-center">
+            <IonInput
               label="KATA SANDI"
+              className="ion-custom-input"
+              labelPlacement="floating"
               placeholder="masukkan kata sandi"
+              type={showPassword ? "text" : "password"}
+              clearOnEdit={false}
               value={password}
-              onIonInput={setPassword}
-            />
+              onIonInput={(e) => setPassword(e.detail.value ?? '')}
+              style={{ width: "100%", paddingRight: "44px" }}
+            ></IonInput>
+            <button
+              type="button"
+              className="password-toggle-btn"
+              aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setShowPassword((prev) => !prev);
+              }}
+            >
+              <IonIcon
+                icon={showPassword ? eyeOutline : eyeOffOutline}
+                className="password-toggle-icon"
+              />
+            </button>
           </IonRow>
 
           <IonRow className="ion-justify-content-end">

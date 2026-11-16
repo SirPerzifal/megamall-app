@@ -17,3 +17,28 @@
 .ion-powered-text {
   bottom: 40px;
 }
+
+.password-toggle-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  width: 36px;
+  height: 36px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.password-toggle-icon {
+  font-size: 24px;
+  color: #636363;
+  pointer-events: none;
+}

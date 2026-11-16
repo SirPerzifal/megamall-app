@@ -26,34 +26,34 @@ const PasswordField: React.FC<PasswordFieldProps> = ({
   const [visible, setVisible] = useState(false);
 
   return (
-    <div className="password-field">
-      <label className="password-field__label">{label}</label>
-      <div className="password-field__control">
-        <IonInput
-          className="password-field__input"
-          placeholder={placeholder}
-          type={visible ? "text" : "password"}
-          clearOnEdit={false}
-          value={value}
-          name={name}
-          onIonInput={(e) => onIonInput(e.detail.value ?? "")}
+    <div className="password-field-wrapper">
+      <IonInput
+        label={label}
+        labelPlacement="floating"
+        className="ion-custom-input"
+        placeholder={placeholder}
+        type={visible ? "text" : "password"}
+        clearOnEdit={false}
+        value={value}
+        name={name}
+        onIonInput={(e) => onIonInput(e.detail.value ?? "")}
+        style={{ width: "100%", paddingRight: "44px" }}
+      />
+      <button
+        type="button"
+        className="password-field-wrapper__toggle"
+        aria-label={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setVisible((v) => !v);
+        }}
+      >
+        <IonIcon
+          icon={visible ? eyeOutline : eyeOffOutline}
+          className="password-field-wrapper__icon"
         />
-        <button
-          type="button"
-          className="password-field__toggle"
-          aria-label={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            setVisible((v) => !v);
-          }}
-        >
-          <IonIcon
-            icon={visible ? eyeOutline : eyeOffOutline}
-            className="password-field__icon"
-          />
-        </button>
-      </div>
+      </button>
     </div>
   );
 };
