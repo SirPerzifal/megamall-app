@@ -1,17 +1,22 @@
 import { useEffect } from "react";
 import { useUser } from "./useUser";
-import useStorage from "./useStorage";
+import { hydrateSessionUid } from "../utils/sessionUid";
 
 export const useAuth = () => {
     const { uid, addUser, removeUser, setUid } = useUser();
 
     useEffect(() => {
-        const getUser = () => {
-            const user = window.localStorage.getItem("userId")
-            addUser(user)
-        }
-        getUser()
-    }, []);
+        let cancelled = false;
+        (async () => {
+            const hydrated = await hydrateSessionUid();
+            if (!cancelled) {
+                setUid(hydrated);
+            }
+        })();
+        return () => {
+            cancelled = true;
+        };
+    }, [setUid]);
 
     const login = async (user: string | null) => {
         await addUser(user);

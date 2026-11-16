@@ -37,6 +37,7 @@ import {
 import {
   chevronBackOutline,
   chevronDownCircleOutline,
+  closeOutline,
   mailUnread,
   optionsOutline,
 } from "ionicons/icons";
@@ -47,37 +48,71 @@ import { fetchActivePromotions } from "../../service/promotions";
 import useStorage from "../../hooks/useStorage";
 import { filterActivePromotions } from "../../utils/promotionDate";
 
+const PROMOTION_CATEGORIES = ["Semua", "Fashion", "F&B", "Beauty", "Lifestyle", "Kids"];
+
 const PromotionsPage: React.FC = () => {
   const modal = useRef<HTMLIonModalElement>(null);
-  const { StorageAccessToken, setStorageHomePromotions, StorageHeader, setStorageHeader, StorageHomePromotions } = useStorage
+  const { StorageAccessToken, setStorageAllPromotions, StorageAllPromotions, StorageHomePromotions, StorageHeader, setStorageHeader } = useStorage
   const [promotions, setPromotions] = useState<Array<object>>([])
   const [isPromotionsLoading, setIsPromotionsLoading] = useState<boolean>(false)
   const [userInput, setUserInput] = useState<string>('')
+  const [categoryFilter, setCategoryFilter] = useState<string>('all')
   const [isSearching, setIsSearching] = useState<boolean>(false)
   const [headerSrc, setHeaderSrc] = useState<string | undefined>('')
 
-  const getHeaderSrc = async (token: string) => {
-    if (token != '') {
-      try {
+  const getHeaderSrc = async (token?: string | null) => {
+    try {
+      const activeToken = token || (await StorageAccessToken());
+      if (activeToken) {
         const data = {
-          access_token: token
+          access_token: activeToken
+        };
+        const res = await postRequest('/main-banner', data);
+        const banner = res?.data?.result?.banner;
+        if (banner) {
+          setHeaderSrc(banner);
+          setStorageHeader(banner);
         }
-        const res = await postRequest('/main-banner', data)
-        setHeaderSrc(res?.data?.result?.banner)
-        if (res?.data?.result?.banner) {
-          setStorageHeader(res?.data?.result?.banner)
-        }
-      } catch (err: any) {
-        console.log(err)
       }
+    } catch (err: any) {
+      console.log(err);
     }
-  }
+  };
+
+  const applyFilters = (list: Array<any>, category: string, query: string) => {
+    const q = query.trim().toLowerCase();
+    const cat = category.trim().toLowerCase();
+    return list.filter((promo: any) => {
+      const shop = String(promo?.shop ?? "").toLowerCase();
+      const title = String(promo?.title ?? "").toLowerCase();
+      const details = String(promo?.details ?? "").toLowerCase();
+      const categoryIds = Array.isArray(promo?.category_ids)
+        ? promo.category_ids.map((c: string) => String(c).toLowerCase())
+        : [];
+
+      const matchesCategory =
+        cat === "all" ||
+        cat === "semua" ||
+        categoryIds.includes(cat) ||
+        shop.includes(cat) ||
+        title.includes(cat) ||
+        details.includes(cat);
+
+      const matchesQuery =
+        !q ||
+        shop.includes(q) ||
+        title.includes(q) ||
+        details.includes(q);
+
+      return matchesCategory && matchesQuery;
+    });
+  };
 
   const getPromotions = async (token: string) => {
     try {
       const active = await fetchActivePromotions(token)
-      setPromotions(active)
-      setStorageHomePromotions(active)
+      setPromotions(applyFilters(active, categoryFilter, userInput))
+      setStorageAllPromotions(active)
     } catch (err: any) {
       console.log(err)
     }
@@ -85,23 +120,28 @@ const PromotionsPage: React.FC = () => {
   }
 
   useIonViewWillEnter(async () => {
-    const storagePromotions = await StorageHomePromotions(false)
+    setCategoryFilter("all");
+    setUserInput("");
+    const storagePromotions = await StorageAllPromotions()
+    const homePromotions = await StorageHomePromotions(false)
     const storageHeader = await StorageHeader()
 
     const token = await StorageAccessToken()
 
-    if (storagePromotions === null || storagePromotions.length === 5) {
-      setIsPromotionsLoading(true)
-      await getPromotions(token)
+    if (storagePromotions && storagePromotions.length > 0) {
+      setPromotions(storagePromotions)
+    } else if (homePromotions && homePromotions.length > 0) {
+      setPromotions(homePromotions)
     } else {
-      setPromotions(filterActivePromotions(storagePromotions))
+      setIsPromotionsLoading(true)
     }
 
-    if (storageHeader === null) {
-      getHeaderSrc(token)
-    } else {
-      setHeaderSrc(storageHeader)
+    await getPromotions(token)
+
+    if (storageHeader) {
+      setHeaderSrc(storageHeader);
     }
+    getHeaderSrc(token);
   });
 
   const handleInputChange = (e: SearchbarCustomEvent) => {
@@ -111,36 +151,30 @@ const PromotionsPage: React.FC = () => {
   }
 
   const handleSearching = async () => {
-    const storagePromotions = filterActivePromotions(await StorageHomePromotions(false))
-    if (userInput != '') {
-      const filtered = storagePromotions.filter(
-        (priv: any) =>
-          priv?.shop?.toLowerCase().includes(userInput.toLowerCase()) ||
-          priv?.title?.toLowerCase().includes(userInput.toLowerCase())
-      );
-      setPromotions(filtered)
-    } else {
-      setPromotions(storagePromotions)
-    }
+    const storagePromotions = (await StorageAllPromotions()) ?? (await StorageHomePromotions(false)) ?? []
+    setPromotions(applyFilters(storagePromotions, categoryFilter, userInput))
     setIsSearching(false)
   }
 
+  const handleCategorySelect = async (cat: string) => {
+    const nextCategory = cat.toLowerCase() === "semua" ? "all" : cat;
+    setCategoryFilter(nextCategory);
+    const storagePromotions = (await StorageAllPromotions()) ?? (await StorageHomePromotions(false)) ?? [];
+    setPromotions(applyFilters(storagePromotions, nextCategory, userInput));
+    modal.current?.dismiss();
+  };
+
   const handleRefresh = async (event: CustomEvent<RefresherEventDetail>) => {
     setIsPromotionsLoading(true)
-    // Any calls to load data go here
-    // const token = await StorageAccessToken()
     const token = await StorageAccessToken()
-
     await getPromotions(token)
     event.detail.complete();
-    // setTimeout(async () => {
-    // }, 2000);
   }
 
   return (
     <IonPage>
       <IonHeader className="">
-        <IonGrid style={{ paddingTop: "40px", backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` }} className="ion-page-header-xs">
+        <IonGrid style={{ paddingTop: "40px", ...(headerSrc ? { backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` } : {}) }} className="ion-page-header-xs">
           <IonBackButton
             color="light"
             className="ion-position-absolute ion-mx-3"
@@ -200,30 +234,39 @@ const PromotionsPage: React.FC = () => {
         <IonModal
           ref={modal}
           trigger="open-modal"
-          initialBreakpoint={0.35}
-          breakpoints={[0, 0.25, 0.35, 0.5, 0.75]}
+          initialBreakpoint={0.4}
+          breakpoints={[0, 0.4, 0.7]}
+          handleBehavior="cycle"
         >
+          <IonHeader>
+            <IonToolbar>
+              <IonTitle className="ion-text-sm ion-font-semibold">Filter Kategori</IonTitle>
+              <IonButtons slot="end">
+                <IonButton onClick={() => modal.current?.dismiss()}>
+                  <IonIcon icon={closeOutline} />
+                </IonButton>
+              </IonButtons>
+            </IonToolbar>
+          </IonHeader>
           <IonContent className="ion-padding">
-            {/* <IonSearchbar onClick={() => modal.current?.setCurrentBreakpoint(0.75)} placeholder="Search"></IonSearchbar> */}
-            <IonList>
-              <IonItem>
-                <IonText>ALL</IonText>
-              </IonItem>
-              <IonItem>
-                <IonText>Fashion</IonText>
-              </IonItem>
-              <IonItem>
-                <IonText>F&B</IonText>
-              </IonItem>
-              <IonItem>
-                <IonText>Beauty</IonText>
-              </IonItem>
-              <IonItem>
-                <IonText>Lifestyle</IonText>
-              </IonItem>
-              <IonItem>
-                <IonText>Kids</IonText>
-              </IonItem>
+            <IonList lines="full">
+              {PROMOTION_CATEGORIES.map((value, index) => {
+                const isSelected =
+                  categoryFilter === value.toLowerCase() ||
+                  (value.toLowerCase() === "semua" && categoryFilter === "all");
+                return (
+                  <IonItem
+                    key={index}
+                    button
+                    onClick={() => handleCategorySelect(value)}
+                    color={isSelected ? "light" : undefined}
+                  >
+                    <IonLabel className={isSelected ? "ion-font-bold" : undefined}>
+                      {value.toUpperCase()}
+                    </IonLabel>
+                  </IonItem>
+                );
+              })}
             </IonList>
           </IonContent>
         </IonModal>
@@ -231,35 +274,42 @@ const PromotionsPage: React.FC = () => {
         <IonList lines="none">
           <IonRow>
             {!isPromotionsLoading ? (
-              promotions && promotions.map((value: any, index: number) => {
-                return (
-                  <IonCol size="6" className="ion-p-none ion-p-1 ion-my-2 ion-text-center" key={index}>
-                    <IonRouterLink
-                      routerLink={`/home/promotions/${value?.id}`}
-                      routerDirection="forward"
-                      className=""
-                    >
-                      <IonRow>
-                        <IonCol size="12">
-                          <IonImg
-                            src={`data:image/jpeg;base64,${value?.main_banner}`}
-                            alt={`${value?.shop} Promotions Image`}
-                            className="ion-w-full ion-my-2"
-                            onIonImgDidLoad={(e: any) => e.target.classList.add('show')}
-                          // style={{objectFit: "cover", objectPosition: "center left", height: "200px"}}
-                          />
-                        </IonCol>
-                        <IonText className="ion-text-sm ion-mx-3 ion-text-start">
-                          <p className="ion-m-none ion-font-semibold" style={{ color: "#000" }}>{value?.title}</p>
-                          <p className="ion-m-none ion-text-xs ion-mt-1" style={{ color: "#A7A7A7" }}>
-                            {value.date}
-                          </p>
-                        </IonText>
-                      </IonRow>
-                    </IonRouterLink>
-                  </IonCol>
-                )
-              })
+              promotions?.length ? (
+                promotions.map((value: any, index: number) => {
+                  return (
+                    <IonCol size="6" className="ion-p-none ion-p-1 ion-my-2 ion-text-center" key={index}>
+                      <IonRouterLink
+                        routerLink={`/home/promotions/${value?.id}`}
+                        routerDirection="forward"
+                        className=""
+                      >
+                        <IonRow>
+                          <IonCol size="12">
+                            <IonImg
+                              src={`data:image/jpeg;base64,${value?.main_banner}`}
+                              alt={`${value?.shop} Promotions Image`}
+                              className="ion-w-full ion-my-2"
+                              onIonImgDidLoad={(e: any) => e.target.classList.add('show')}
+                            />
+                          </IonCol>
+                          <IonText className="ion-text-sm ion-mx-3 ion-text-start">
+                            <p className="ion-m-none ion-font-semibold" style={{ color: "#000" }}>{value?.title}</p>
+                            <p className="ion-m-none ion-text-xs ion-mt-1" style={{ color: "#A7A7A7" }}>
+                              {value.date}
+                            </p>
+                          </IonText>
+                        </IonRow>
+                      </IonRouterLink>
+                    </IonCol>
+                  )
+                })
+              ) : (
+                <IonCol size="12" className="ion-text-center ion-padding">
+                  <IonText className="ion-text-sm" color="medium">
+                    Tidak ada promo aktif
+                  </IonText>
+                </IonCol>
+              )
             ) : (
               <>
                 <IonCol size="6" className="ion-p-none ion-p-1 ion-my-2 ion-text-center" >

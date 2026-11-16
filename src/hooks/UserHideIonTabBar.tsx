@@ -4,34 +4,27 @@ import {
   useIonViewWillLeave,
 } from "@ionic/react";
 
-const setChromeVisible = (visible: boolean) => {
+const setTabBarVisible = (visible: boolean) => {
   const display = visible ? "flex" : "none";
   const elements = document.getElementsByTagName(
-    "ion-tab-bar",
+    "ion-tab-bar"
   ) as HTMLCollectionOf<HTMLElement>;
   for (let i = 0; i < elements.length; i++) {
     elements[i].style.display = display;
   }
-
-  const fabElements = document.getElementsByTagName(
-    "ion-fab-button",
-  ) as HTMLCollectionOf<HTMLElement>
-  for (let i = 0; i < fabElements.length; i++) {
-    fabElements[i].style.display = display;
-  }
 };
 
 const onEnter: LifeCycleCallback = () => {
-  setChromeVisible(false);
+  setTabBarVisible(false);
 };
 
 const onLeave: LifeCycleCallback = () => {
-  setChromeVisible(true);
+  setTabBarVisible(true);
 };
 
 /**
- *
- * Used to hide/show the `ion-tab-bar` on page life cycle
+ * Hide/show ion-tab-bar on page life cycle.
+ * FAB visibility is owned by KeyboardFabController + auth gate in App.
  */
 const useHideIonTabBar = () => {
   useIonViewWillEnter(onEnter);

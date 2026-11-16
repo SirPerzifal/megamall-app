@@ -56,33 +56,232 @@ import ProfileInfoPage from "./pages/profile/ProfileInfoPage";
 import NotificationDetailPage from "./pages/notification/NotificationDetailPage";
 import PromotionsDetailPage from "./pages/promotions/PromotionsDetailPage";
 import { AuthProvider } from "./context/AuthContext";
-import { useState, ReactNode } from "react";
+import { useEffect, useState, ReactNode } from "react";
 import RedeemPointPage from "./pages/redeem-point/RedeemPointPage";
 import RedeemPointDetailPage from "./pages/redeem-point/RedeemPointDetailPage";
 import PrivilegesDetailPage from "./pages/privileges/PrivilegesDetailPage";
 import TenantsPage from "./pages/tenants/TenantsPage";
 import LuckyDrawPage from "./pages/lucky-draw/LuckyDraw";
 import KeyboardFabController from "./components/KeyboardFabController";
+import { hydrateSessionUid, readLocalUid } from "./utils/sessionUid";
 
 setupIonicReact({ mode: "ios" });
 
-const RequireAuth: React.FC<{ uid: string | null; children: ReactNode }> = ({
-  uid,
-  children,
-}) => (uid === null ? <Redirect to="/login" /> : <>{children}</>);
+interface MainTabsProps {
+  uid: string | null;
+  setIsGuest: (val: boolean) => void;
+}
+
+const RequireAuth: React.FC<{
+  uid: string | null;
+  setIsGuest?: (val: boolean) => void;
+  children: ReactNode;
+}> = ({ uid, setIsGuest, children }) => {
+  useEffect(() => {
+    if (uid === null && setIsGuest) {
+      setIsGuest(false);
+    }
+  }, [uid, setIsGuest]);
+
+  if (uid === null) {
+    return <Redirect to="/login" />;
+  }
+  return <>{children}</>;
+};
+
+/** Authenticated or guest shell — remounts cleanly after each login (no leftover Privileges tab). */
+const MainTabs: React.FC<MainTabsProps> = ({ uid, setIsGuest }) => (
+  <>
+    <KeyboardFabController />
+    <IonTabs>
+      <IonRouterOutlet>
+        <Route exact path="/point">
+          <RequireAuth uid={uid} setIsGuest={setIsGuest}>
+            <GetPointPage />
+          </RequireAuth>
+        </Route>
+
+        <Route exact path="/home/promotions">
+          <PromotionsPage />
+        </Route>
+        <Route path="/home/promotions/:id">
+          <PromotionsDetailPage />
+        </Route>
+
+        <Route exact path="/home/point-items">
+          <RequireAuth uid={uid} setIsGuest={setIsGuest}>
+            <RedeemPointPage />
+          </RequireAuth>
+        </Route>
+        <Route path="/home/point-items/:id">
+          <RequireAuth uid={uid} setIsGuest={setIsGuest}>
+            <RedeemPointDetailPage />
+          </RequireAuth>
+        </Route>
+
+        <Route exact path="/privileges/:id">
+          <PrivilegesDetailPage />
+        </Route>
+
+        <Route exact path="/home/notifications">
+          <RequireAuth uid={uid} setIsGuest={setIsGuest}>
+            <NotificationPage />
+          </RequireAuth>
+        </Route>
+        <Route path="/home/notifications/:id">
+          <RequireAuth uid={uid} setIsGuest={setIsGuest}>
+            <NotificationDetailPage />
+          </RequireAuth>
+        </Route>
+        <Route exact path="/directories/:id">
+          <DirectoriesDetailPage />
+        </Route>
+        <Route exact path="/profile/point-history">
+          <RequireAuth uid={uid} setIsGuest={setIsGuest}>
+            <HistoryPointPage />
+          </RequireAuth>
+        </Route>
+        <Route exact path="/profile/detail">
+          <RequireAuth uid={uid} setIsGuest={setIsGuest}>
+            <ProfileInfoPage />
+          </RequireAuth>
+        </Route>
+        <Route exact path="/profile/coupon">
+          <RequireAuth uid={uid} setIsGuest={setIsGuest}>
+            <LuckyDrawPage />
+          </RequireAuth>
+        </Route>
+
+        <Route exact path="/tenants/:id">
+          <TenantsPage />
+        </Route>
+        <Route exact path="/home">
+          <HomePage />
+        </Route>
+        <Route exact path="/privileges">
+          <PrivilegesPage />
+        </Route>
+        <Route exact path="/directories">
+          <DirectoriesPage />
+        </Route>
+        <Route exact path="/profile">
+          <RequireAuth uid={uid} setIsGuest={setIsGuest}>
+            <ProfilePage />
+          </RequireAuth>
+        </Route>
+        {/* Auth URLs while logged-in → always Home (never last tab) */}
+        {uid !== null ? (
+          <>
+            <Route exact path="/login">
+              <Redirect to="/home" />
+            </Route>
+            <Route exact path="/signup">
+              <Redirect to="/home" />
+            </Route>
+            <Route exact path="/">
+              <Redirect to="/home" />
+            </Route>
+          </>
+        ) : (
+          <Route exact path="/">
+            <Redirect to="/home" />
+          </Route>
+        )}
+      </IonRouterOutlet>
+
+      <IonTabBar slot="bottom" className="ion-custom-tab" style={{ zIndex: "0" }}>
+        <IonTabButton tab="home" href="/home">
+          <IonIcon aria-hidden="true" icon={home} />
+          <IonLabel>Home</IonLabel>
+        </IonTabButton>
+        <IonTabButton tab="privileges" href="/privileges">
+          <IonIcon aria-hidden="true" icon={gift} />
+          <IonLabel>Privileges</IonLabel>
+        </IonTabButton>
+
+        {uid !== null && (
+          <IonTabButton
+            tab="point-spacer"
+            href="/point"
+            disabled
+            aria-hidden="true"
+            style={{ opacity: 0, pointerEvents: "none" }}
+          >
+            <IonIcon aria-hidden="true" icon={qrCodeOutline} />
+            <IonLabel>Get Point</IonLabel>
+          </IonTabButton>
+        )}
+        <IonTabButton tab="directories" href="/directories">
+          <IonIcon aria-hidden="true" icon={storefront} />
+          <IonLabel>Directory</IonLabel>
+        </IonTabButton>
+        <IonTabButton
+          tab="profile"
+          href={uid !== null ? "/profile" : undefined}
+          onClick={
+            uid === null
+              ? (e) => {
+                  e.preventDefault();
+                  setIsGuest(false);
+                }
+              : undefined
+          }
+        >
+          <IonIcon aria-hidden="true" icon={person} />
+          <IonLabel>Profile</IonLabel>
+        </IonTabButton>
+      </IonTabBar>
+    </IonTabs>
+    {uid !== null && (
+      <IonFab slot="fixed" vertical="bottom" horizontal="center">
+        <IonFabButton routerLink="/point" routerDirection="root">
+          <IonIcon size="large" aria-hidden="true" icon={qrCodeOutline} />
+        </IonFabButton>
+      </IonFab>
+    )}
+  </>
+);
 
 const App: React.FC = () => {
-  const [uid, setUid] = useState<string | null>(window.localStorage.getItem("userId"));
+  const [uid, setUid] = useState<string | null>(readLocalUid());
+  const [isGuest, setIsGuestState] = useState<boolean>(
+    () => sessionStorage.getItem("isGuest") === "true"
+  );
+
+  const setIsGuest = (val: boolean) => {
+    if (val) {
+      sessionStorage.setItem("isGuest", "true");
+    } else {
+      sessionStorage.removeItem("isGuest");
+    }
+    setIsGuestState(val);
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const hydrated = await hydrateSessionUid();
+      if (!cancelled) {
+        setUid(hydrated);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
-    <AuthProvider.Provider value={{ uid, setUid }}>
+    <AuthProvider.Provider value={{ uid, setUid, isGuest, setIsGuest }}>
       <IonApp>
         <IonReactRouter>
-          <KeyboardFabController />
-          <IonTabs>
+          {/*
+            Auth screens live OUTSIDE IonTabs so logout fully unmounts tab stack.
+            That stops Privileges/Home from surviving into the next login.
+          */}
+          {uid === null && !isGuest ? (
             <IonRouterOutlet>
               <Route exact path="/login">
-                {uid !== null ? <Redirect to="/home" /> : <LoginPage />}
+                <LoginPage />
               </Route>
               <Route exact path="/signup">
                 <RegisterPage />
@@ -90,144 +289,13 @@ const App: React.FC = () => {
               <Route exact path="/forget-password">
                 <ForgetPasswordPage />
               </Route>
-              <Route exact path="/point">
-                <RequireAuth uid={uid}>
-                  <GetPointPage />
-                </RequireAuth>
-              </Route>
-
-              <Route exact path="/home/promotions">
-                <RequireAuth uid={uid}>
-                  <PromotionsPage />
-                </RequireAuth>
-              </Route>
-              <Route path="/home/promotions/:id">
-                <RequireAuth uid={uid}>
-                  <PromotionsDetailPage />
-                </RequireAuth>
-              </Route>
-
-              <Route exact path="/home/point-items">
-                <RequireAuth uid={uid}>
-                  <RedeemPointPage />
-                </RequireAuth>
-              </Route>
-              <Route path="/home/point-items/:id">
-                <RequireAuth uid={uid}>
-                  <RedeemPointDetailPage />
-                </RequireAuth>
-              </Route>
-
-              <Route exact path="/privileges/:id">
-                <RequireAuth uid={uid}>
-                  <PrivilegesDetailPage />
-                </RequireAuth>
-              </Route>
-
-              <Route exact path="/home/notifications">
-                <RequireAuth uid={uid}>
-                  <NotificationPage />
-                </RequireAuth>
-              </Route>
-              <Route path="/home/notifications/:id">
-                <RequireAuth uid={uid}>
-                  <NotificationDetailPage />
-                </RequireAuth>
-              </Route>
-              <Route exact path="/directories/:id">
-                <RequireAuth uid={uid}>
-                  <DirectoriesDetailPage />
-                </RequireAuth>
-              </Route>
-              <Route exact path="/profile/point-history">
-                <RequireAuth uid={uid}>
-                  <HistoryPointPage />
-                </RequireAuth>
-              </Route>
-              <Route exact path="/profile/detail">
-                <RequireAuth uid={uid}>
-                  <ProfileInfoPage />
-                </RequireAuth>
-              </Route>
-              <Route exact path="/profile/coupon">
-                <RequireAuth uid={uid}>
-                  <LuckyDrawPage />
-                </RequireAuth>
-              </Route>
-
-              <Route exact path="/tenants/:id">
-                <RequireAuth uid={uid}>
-                  <TenantsPage />
-                </RequireAuth>
-              </Route>
-              <Route exact path="/home">
-                <RequireAuth uid={uid}>
-                  <HomePage />
-                </RequireAuth>
-              </Route>
-              <Route exact path="/privileges">
-                <RequireAuth uid={uid}>
-                  <PrivilegesPage />
-                </RequireAuth>
-              </Route>
-              <Route exact path="/directories">
-                <RequireAuth uid={uid}>
-                  <DirectoriesPage />
-                </RequireAuth>
-              </Route>
-              <Route exact path="/profile">
-                <RequireAuth uid={uid}>
-                  <ProfilePage />
-                </RequireAuth>
-              </Route>
-              <Route exact path="/">
-                {uid === null ? (
-                  <Redirect to="/login" />
-                ) : (
-                  <Redirect to="/home" />
-                )}
+              <Route>
+                <Redirect to="/login" />
               </Route>
             </IonRouterOutlet>
-
-            <IonTabBar
-              slot="bottom"
-              className="ion-custom-tab"
-              style={{ zIndex: "0" }}
-            >
-              <IonTabButton tab="home" href="/home">
-                <IonIcon aria-hidden="true" icon={home} />
-                <IonLabel>Home</IonLabel>
-              </IonTabButton>
-              <IonTabButton tab="privileges" href="/privileges">
-                <IonIcon aria-hidden="true" icon={gift} />
-                <IonLabel>Privileges</IonLabel>
-              </IonTabButton>
-
-              <IonTabButton
-                tab="point-spacer"
-                href="/point"
-                disabled
-                aria-hidden="true"
-                style={{ opacity: 0, pointerEvents: "none" }}
-              >
-                <IonIcon aria-hidden="true" icon={qrCodeOutline} />
-                <IonLabel>Get Point</IonLabel>
-              </IonTabButton>
-              <IonTabButton tab="directories" href="/directories">
-                <IonIcon aria-hidden="true" icon={storefront} />
-                <IonLabel>Directory</IonLabel>
-              </IonTabButton>
-              <IonTabButton tab="profile" href="/profile">
-                <IonIcon aria-hidden="true" icon={person} />
-                <IonLabel>Profile</IonLabel>
-              </IonTabButton>
-            </IonTabBar>
-          </IonTabs>
-          <IonFab slot="fixed" vertical="bottom" horizontal="center">
-            <IonFabButton routerLink="/point" routerDirection="root">
-              <IonIcon size="large" aria-hidden="true" icon={qrCodeOutline} />
-            </IonFabButton>
-          </IonFab>
+          ) : (
+            <MainTabs uid={uid} setIsGuest={setIsGuest} />
+          )}
         </IonReactRouter>
       </IonApp>
     </AuthProvider.Provider>

@@ -64,28 +64,29 @@ const ProfilePage: React.FC = () => {
   })
   const [headerSrc, setHeaderSrc] = useState<string | undefined>('')
 
-  const getHeaderSrc = async (token: string) => {
-    if (token != '') {
-      try {
+  const getHeaderSrc = async (token?: string | null) => {
+    try {
+      const activeToken = token || (await StorageAccessToken());
+      if (activeToken) {
         const data = {
-          access_token: token
+          access_token: activeToken
+        };
+        const res = await postRequest('/main-banner', data);
+        const banner = res?.data?.result?.banner;
+        if (banner) {
+          setHeaderSrc(banner);
+          setStorageHeader(banner);
         }
-        const res = await postRequest('/main-banner', data)
-        setHeaderSrc(res?.data?.result?.banner)
-        if (res?.data?.result?.banner) {
-          setStorageHeader(res?.data?.result?.banner)
-        }
-      } catch (err: any) {
-        console.log(err)
       }
+    } catch (err: any) {
+      console.log(err);
     }
   }
 
   const handleLogout = async () => {
     setIsLoading(true)
     try {
-      // Clear local session/cache first, then reset nav stack so swipe-back
-      // cannot return to authenticated pages.
+      // clearStorage + logout(uid=null) unmounts MainTabs entirely → fresh Login shell
       await clearStorage()
       await logout()
       ionRouter.push("/login", "root", "replace")
@@ -121,23 +122,23 @@ const ProfilePage: React.FC = () => {
     const uid = await StorageUser()
     const storageHeader = await StorageHeader()
 
+    if (storageHeader) {
+      setHeaderSrc(storageHeader)
+    }
+
     if (user === null) {
       setIsLoading(true)
       await getUser(token, uid)
     } else {
       setUser(user)
     }
-    if (storageHeader === null) {
-      getHeaderSrc(token)
-    } else {
-      setHeaderSrc(storageHeader)
-    }
+    getHeaderSrc(token)
   });
 
   return (
     <IonPage>
       <IonHeader className="ion-header">
-        <IonRow class="ion-page-header ion-justify-content-center ion-align-items-start" style={{ backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` }}>
+        <IonRow class="ion-page-header ion-justify-content-center ion-align-items-start" style={headerSrc ? { backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` } : undefined}>
           <IonText className="ion-text-uppercase ion-font-bold ion-text-2xl ion-margin-horizontal ion-mt-10 ion-text-light">
             profile menu
           </IonText>

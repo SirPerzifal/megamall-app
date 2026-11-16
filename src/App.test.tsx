@@ -1,8 +1,12 @@
+import { describe, expect, it } from "vitest";
 import React from "react";
 import { render } from "@testing-library/react";
 import App from "./App";
 
-test("renders without crashing", () => {
-  const { baseElement } = render(<App />);
-  expect(baseElement).toBeDefined();
+describe("App", () => {
+  it("renders without crashing", async () => {
+    const { baseElement } = render(<App />);
+    expect(baseElement).toBeDefined();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  });
 });

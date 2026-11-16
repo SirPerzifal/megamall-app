@@ -16,14 +16,12 @@ import {
 import ExploreContainer from "../../components/ExploreContainer";
 import "./ForgetPasswordPage.css";
 import { SyntheticEvent, useState } from "react";
-import useHideIonTabBar from "../../hooks/UserHideIonTabBar";
 import { useHistory } from "react-router";
 import { chevronBackOutline } from "ionicons/icons";
 import useStorage from "../../hooks/useStorage";
 import { postRequest } from "../../service/axios-api";
 
 const ForgetPasswordPage: React.FC = () => {
-  useHideIonTabBar();
   const { StorageAccessToken } = useStorage
   const history = useHistory();
   const [phoneNo, setPhoneNo] = useState<string | null>(null)

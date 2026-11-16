@@ -18,7 +18,6 @@ import {
   IonSkeletonText,
   IonText,
   SearchbarCustomEvent,
-  useIonRouter,
   useIonViewWillEnter,
 } from "@ionic/react";
 import React, { SyntheticEvent, useState } from "react";
@@ -27,7 +26,15 @@ import { accessibilityOutline, chevronBackOutline, chevronDownOutline, fastFoodO
 import useStorage from "../../hooks/useStorage";
 import { postRequest } from "../../service/axios-api";
 import { useParams } from "react-router";
-import { Keyboard } from '@capacitor/keyboard';
+
+const tenantMatchesCategory = (priv: any, category?: string | null) => {
+  if (!category) return true;
+  const cat = category.toLowerCase();
+  return (
+    Array.isArray(priv?.category_ids) &&
+    priv.category_ids.map((c: string) => String(c).toLowerCase()).includes(cat)
+  );
+};
 
 const DirectoriesDetailPage: React.FC = () => {
   useHideIonTabBar();
@@ -41,7 +48,6 @@ const DirectoriesDetailPage: React.FC = () => {
   const [isSearching, setIsSearching] = useState<boolean>(false)
   const [userInput, setUserInput] = useState<string>('')
   const [selectedChildCategory, setSelectedChildCategory] = useState<string | undefined>("")
-  const location = useIonRouter()
 
 
   const getDirectories = async (token: string) => {
@@ -142,14 +148,17 @@ const DirectoriesDetailPage: React.FC = () => {
   }
 
   const handleSearching = async () => {
-    if (userInput != '') {
-      const storageTenants = await StorageTenants()
+    const storageTenants = (await StorageTenants()) ?? []
+    const q = userInput.trim().toLowerCase()
+    if (q) {
       const filteredTenants = storageTenants.filter(
         (priv: any) =>
-          priv?.name.toLowerCase().includes(userInput.toLowerCase()) ||
-          priv?.direction?.toLowerCase().includes(userInput.toLowerCase())
+          String(priv?.name ?? "").toLowerCase().includes(q) ||
+          String(priv?.direction ?? "").toLowerCase().includes(q)
       );
       setTenants(filteredTenants)
+    } else {
+      setTenants(storageTenants)
     }
     setIsSearching(false)
   }
@@ -162,60 +171,34 @@ const DirectoriesDetailPage: React.FC = () => {
 
   const handleFloorChange = async (e: any) => {
     const { value } = e.detail;
+    const storageTenants = (await StorageTenants()) ?? []
     if (value !== 'semua lantai') {
-      const storageTenants = await StorageTenants()
-      // TODO check category filtered tenants not appearing
-      const categoryFilteredTenants = storageTenants.filter(
-        (priv: any) => {
-          priv?.category_ids.includes(selectedChildCategory?.toLowerCase())
-        })
-
-      const filteredTenants = categoryFilteredTenants.filter(
-        (priv: any) =>
-          priv?.floor === false ||
-          priv?.floor.toLowerCase().includes(value.toLowerCase())
-      );
+      const floor = String(value).toLowerCase()
+      const filteredTenants = storageTenants.filter((priv: any) => {
+        if (!tenantMatchesCategory(priv, selectedChildCategory)) return false
+        if (priv?.floor === false || priv?.floor == null) return true
+        return String(priv.floor).toLowerCase().includes(floor)
+      });
       setTenants(filteredTenants)
     } else {
-      const storageTenants = await StorageTenants()
-      setTenants(storageTenants)
+      setTenants(
+        selectedChildCategory
+          ? storageTenants.filter((priv: any) => tenantMatchesCategory(priv, selectedChildCategory))
+          : storageTenants
+      )
     }
   }
 
   const handleCategoryChange = async (e: any) => {
     const { value } = e.detail;
     setSelectedChildCategory(value)
+    const storageTenants = (await StorageTenants()) ?? []
     if (value !== '') {
-      const storageTenants = await StorageTenants()
-      const filteredTenants = storageTenants.filter(
-        (priv: any) =>
-          priv?.category_ids.includes(value.toLowerCase())
-      );
-      setTenants(filteredTenants)
+      setTenants(storageTenants.filter((priv: any) => tenantMatchesCategory(priv, value)))
+    } else {
+      setTenants(storageTenants)
     }
   }
-
-  Keyboard.addListener('keyboardWillShow', info => {
-    if (location?.routeInfo?.pathname?.split("/")[1] === 'directories') {
-      const fabElements = document.getElementsByTagName(
-        "ion-fab-button",
-      ) as HTMLCollectionOf<HTMLElement>
-      for (let i = 0; i < fabElements.length; i++) {
-        fabElements[i].style.display = "none";
-      }
-    }
-  });
-
-  Keyboard.addListener('keyboardWillHide', () => {
-    if (location?.routeInfo?.pathname?.split("/")[1] === 'directories') {
-      const fabElements = document.getElementsByTagName(
-        "ion-fab-button",
-      ) as HTMLCollectionOf<HTMLElement>
-      for (let i = 0; i < fabElements.length; i++) {
-        fabElements[i].style.display = "none";
-      }
-    }
-  });
 
   return (
     <IonPage>

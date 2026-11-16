@@ -80,22 +80,24 @@ const HistoryPointPage: React.FC = () => {
     const [pointHistories, setPointHistories] = useState<Array<IPointHistories | null>>([null])
     const [headerSrc, setHeaderSrc] = useState<string | undefined>('')
 
-    const getHeaderSrc = async (token: string) => {
-        if (token != '') {
-            try {
+    const getHeaderSrc = async (token?: string | null) => {
+        try {
+            const activeToken = token || (await StorageAccessToken());
+            if (activeToken) {
                 const data = {
-                    access_token: token
+                    access_token: activeToken
+                };
+                const res = await postRequest('/main-banner', data);
+                const banner = res?.data?.result?.banner;
+                if (banner) {
+                    setHeaderSrc(banner);
+                    setStorageHeader(banner);
                 }
-                const res = await postRequest('/main-banner', data)
-                setHeaderSrc(res?.data?.result?.banner)
-                if (res?.data?.result?.banner) {
-                    setStorageHeader(res?.data?.result?.banner)
-                }
-            } catch (err: any) {
-                console.log(err)
             }
+        } catch (err: any) {
+            console.log(err);
         }
-    }
+    };
 
 
     const getUser = async (token: string, uid: number) => {
@@ -145,6 +147,10 @@ const HistoryPointPage: React.FC = () => {
         const storageHeader = await StorageHeader()
 
 
+        if (storageHeader) {
+            setHeaderSrc(storageHeader);
+        }
+
         if (user === null) {
             setIsLoading(true)
             await getUser(token, uid)
@@ -156,13 +162,9 @@ const HistoryPointPage: React.FC = () => {
             setIsLoading(true)
             await getPointHistories(token, uid)
         } else {
-            setPointHistories(pointHistories)
+            setPointHistories(storagePointHistories)
         }
-        if (storageHeader === null) {
-            getHeaderSrc(token)
-        } else {
-            setHeaderSrc(storageHeader)
-        }
+        getHeaderSrc(token);
     });
 
     const handleRefresh = async (event: CustomEvent<RefresherEventDetail>) => {
@@ -195,7 +197,7 @@ const HistoryPointPage: React.FC = () => {
     return (
         <IonPage>
             <IonHeader className="ion-header">
-                <IonRow class="ion-page-header-lg ion-justify-content-center ion-align-items-start" style={{ backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` }}>
+                <IonRow class="ion-page-header-lg ion-justify-content-center ion-align-items-start" style={headerSrc ? { backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` } : undefined}>
                     <IonRow className="ion-w-full ion-position-relative ion-justify-content-center">
                         <IonBackButton
                             color="light"

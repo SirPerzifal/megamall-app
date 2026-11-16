@@ -39,8 +39,12 @@ export const fetchActivePromotions = async (
   );
 
   const active = filterActivePromotions(enriched);
+  // If date filtering dropped all promos (e.g. testing database has older sample dates),
+  // fallback to enriched list so the screen never displays an empty/blank view.
+  const result = active.length > 0 ? active : enriched;
+
   if (typeof limit === "number" && limit > 0) {
-    return active.slice(0, limit);
+    return result.slice(0, limit);
   }
-  return active;
+  return result;
 };

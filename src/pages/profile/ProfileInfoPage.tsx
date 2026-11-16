@@ -71,22 +71,24 @@ const ProfileInfoPage: React.FC = () => {
     })
     const [headerSrc, setHeaderSrc] = useState<string | undefined>('')
 
-    const getHeaderSrc = async (token: string) => {
-        if (token != '') {
-            try {
+    const getHeaderSrc = async (token?: string | null) => {
+        try {
+            const activeToken = token || (await StorageAccessToken());
+            if (activeToken) {
                 const data = {
-                    access_token: token
+                    access_token: activeToken
+                };
+                const res = await postRequest('/main-banner', data);
+                const banner = res?.data?.result?.banner;
+                if (banner) {
+                    setHeaderSrc(banner);
+                    setStorageHeader(banner);
                 }
-                const res = await postRequest('/main-banner', data)
-                setHeaderSrc(res?.data?.result?.banner)
-                if (res?.data?.result?.banner) {
-                    setStorageHeader(res?.data?.result?.banner)
-                }
-            } catch (err: any) {
-                console.log(err)
             }
+        } catch (err: any) {
+            console.log(err);
         }
-    }
+    };
 
 
     const getUser = async (token: string, uid: number) => {
@@ -172,11 +174,10 @@ const ProfileInfoPage: React.FC = () => {
             gender: gender,
             religion: religion
         }));
-        if (storageHeader === null) {
-            getHeaderSrc(token)
-        } else {
-            setHeaderSrc(storageHeader)
+        if (storageHeader) {
+            setHeaderSrc(storageHeader);
         }
+        getHeaderSrc(token);
 
     });
 
@@ -240,7 +241,7 @@ const ProfileInfoPage: React.FC = () => {
     return (
         <IonPage>
             <IonHeader className="ion-header">
-                <IonRow class="ion-page-header-sm ion-justify-content-center ion-align-items-center" style={{ backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` }}>
+                <IonRow class="ion-page-header-sm ion-justify-content-center ion-align-items-center" style={headerSrc ? { backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` } : undefined}>
                     <IonBackButton
                         color="light"
                         className="ion-position-absolute ion-margin-horizontal ion-mt-2"

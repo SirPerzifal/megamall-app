@@ -41,22 +41,24 @@ const TenantsPage: React.FC = () => {
     const [tenant, setTenant] = useState<Object | any>({})
     const [headerSrc, setHeaderSrc] = useState<string | undefined>('')
 
-    const getHeaderSrc = async (token: string) => {
-        if (token != '') {
-            try {
+    const getHeaderSrc = async (token?: string | null) => {
+        try {
+            const activeToken = token || (await StorageAccessToken());
+            if (activeToken) {
                 const data = {
-                    access_token: token
+                    access_token: activeToken
+                };
+                const res = await postRequest('/main-banner', data);
+                const banner = res?.data?.result?.banner;
+                if (banner) {
+                    setHeaderSrc(banner);
+                    setStorageHeader(banner);
                 }
-                const res = await postRequest('/main-banner', data)
-                setHeaderSrc(res?.data?.result?.banner)
-                if (res?.data?.result?.banner) {
-                    setStorageHeader(res?.data?.result?.banner)
-                }
-            } catch (err: any) {
-                console.log(err)
             }
+        } catch (err: any) {
+            console.log(err);
         }
-    }
+    };
 
 
     const getTenants = async (token: string) => {
@@ -79,22 +81,19 @@ const TenantsPage: React.FC = () => {
 
 
     useIonViewWillEnter(async () => {
-        const token = await StorageAccessToken()
-        const storageHeader = await StorageHeader()
-
-
-        getTenants(token)
-        if (storageHeader === null) {
-            getHeaderSrc(token)
-        } else {
-            setHeaderSrc(storageHeader)
+        const storageHeader = await StorageHeader();
+        if (storageHeader) {
+            setHeaderSrc(storageHeader);
         }
+        const token = await StorageAccessToken();
+        getTenants(token);
+        getHeaderSrc(token);
     });
 
     return (
         <IonPage>
             <IonHeader className="">
-                <IonGrid style={{ paddingTop: "40px", backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` }} className="ion-page-header-xs" >
+                <IonGrid style={{ paddingTop: "40px", ...(headerSrc ? { backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` } : {}) }} className="ion-page-header-xs" >
                     <IonBackButton
                         color="light"
                         className="ion-position-absolute ion-mx-3"

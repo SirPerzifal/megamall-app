@@ -59,22 +59,24 @@ const LuckyDrawPage: React.FC = () => {
     const [userId, setUserId] = useState<number>()
     const [offset, setOffset] = useState<number>(0)
 
-    const getHeaderSrc = async (token: string) => {
-        if (token != '') {
-            try {
+    const getHeaderSrc = async (token?: string | null) => {
+        try {
+            const activeToken = token || (await StorageAccessToken());
+            if (activeToken) {
                 const data = {
-                    access_token: token
+                    access_token: activeToken
+                };
+                const res = await postRequest('/main-banner', data);
+                const banner = res?.data?.result?.banner;
+                if (banner) {
+                    setHeaderSrc(banner);
+                    setStorageHeader(banner);
                 }
-                const res = await postRequest('/main-banner', data)
-                setHeaderSrc(res?.data?.result?.banner)
-                if (res?.data?.result?.banner) {
-                    setStorageHeader(res?.data?.result?.banner)
-                }
-            } catch (err: any) {
-                console.log(err)
             }
+        } catch (err: any) {
+            console.log(err);
         }
-    }
+    };
 
     const getCoupons = async (token: string, uid: number | undefined) => {
         try {
@@ -95,6 +97,9 @@ const LuckyDrawPage: React.FC = () => {
     useIonViewWillEnter(async () => {
         const storagePromotions = await StorageHomePromotions(false)
         const storageHeader = await StorageHeader()
+        if (storageHeader) {
+            setHeaderSrc(storageHeader);
+        }
 
         const token = await StorageAccessToken()
         const storageUid = await StorageUser()
@@ -102,11 +107,7 @@ const LuckyDrawPage: React.FC = () => {
         setUserId(storageUid)
 
         await getCoupons(token, storageUid)
-        if (storageHeader === null) {
-            getHeaderSrc(token)
-        } else {
-            setHeaderSrc(storageHeader)
-        }
+        getHeaderSrc(token);
     });
 
     const handleInputChange = (e: SearchbarCustomEvent) => {
@@ -145,7 +146,7 @@ const LuckyDrawPage: React.FC = () => {
     return (
         <IonPage>
             <IonHeader className="">
-                <IonGrid style={{ paddingTop: "40px", backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` }} className="ion-page-header-xs">
+                <IonGrid style={{ paddingTop: "40px", ...(headerSrc ? { backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` } : {}) }} className="ion-page-header-xs">
                     <IonBackButton
                         color="light"
                         className="ion-position-absolute ion-mx-3"

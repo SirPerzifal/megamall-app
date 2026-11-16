@@ -91,9 +91,10 @@ const RedeemPointPage: React.FC = () => {
     const handleSearching = async () => {
         if (userInput != '') {
             const storagePointItems = await StorageHomePointItems(false)
-            const filteredPointItems = storagePointItems.filter(
+            const q = userInput.toLowerCase()
+            const filteredPointItems = (storagePointItems ?? []).filter(
                 (priv: any) =>
-                    priv?.title.toLowerCase().includes(userInput.toLowerCase())
+                    String(priv?.title ?? "").toLowerCase().includes(q)
             );
             setPointItems(filteredPointItems)
         } else {

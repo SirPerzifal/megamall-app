@@ -1,11 +1,13 @@
 import {
   IonButton,
+  IonButtons,
   IonCol,
   IonContent,
   IonHeader,
   IonIcon,
   IonImg,
   IonItem,
+  IonLabel,
   IonList,
   IonLoading,
   IonModal,
@@ -16,17 +18,22 @@ import {
   IonSearchbar,
   IonSkeletonText,
   IonText,
+  IonTitle,
+  IonToolbar,
   RefresherEventDetail,
   SearchbarCustomEvent,
   useIonViewWillEnter,
 } from "@ionic/react";
 import {
+  closeOutline,
   optionsOutline,
 } from "ionicons/icons";
 import { useRef, useState } from "react";
 import "./PrivilegesPage.css";
 import useStorage from "../../hooks/useStorage";
 import { postRequest } from "../../service/axios-api";
+
+const DEFAULT_PRIVILEGES_CATEGORIES = ["Semua", "Fashion", "F&B", "Beauty", "Lifestyle", "Kids"];
 
 const PrivilegesPage: React.FC = () => {
   const { StorageAccessToken, setStorageHeader, StorageHeader, setStoragePrivileges, StoragePrivileges, StoragePrivilegesCategories, setStoragePrivilegesCategories } = useStorage
@@ -40,23 +47,24 @@ const PrivilegesPage: React.FC = () => {
   const [categoryFilter, setCategoryFilter] = useState(window.localStorage.getItem("categoryFilter"))
   const [headerSrc, setHeaderSrc] = useState<string | undefined>('')
 
-  const getHeaderSrc = async (token: string) => {
-    if (token != '') {
-      try {
+  const getHeaderSrc = async (token?: string | null) => {
+    try {
+      const activeToken = token || (await StorageAccessToken());
+      if (activeToken) {
         const data = {
-          access_token: token
+          access_token: activeToken
+        };
+        const res = await postRequest('/main-banner', data);
+        const banner = res?.data?.result?.banner;
+        if (banner) {
+          setHeaderSrc(banner);
+          setStorageHeader(banner);
         }
-        const res = await postRequest('/main-banner', data)
-        setHeaderSrc(res?.data?.result?.banner)
-        if (res?.data?.result?.banner) {
-          setStorageHeader(res?.data?.result?.banner)
-        }
-      } catch (err: any) {
-        console.log(err)
       }
+    } catch (err: any) {
+      console.log(err);
     }
-    // setIsPointItemsLoading(false)
-  }
+  };
 
   const handleRefresh = async (event: CustomEvent<RefresherEventDetail>) => {
     setIsLoading(true)
@@ -72,6 +80,24 @@ const PrivilegesPage: React.FC = () => {
     // }, 2000);
   }
 
+  const extractCategories = (list: any[], apiCategories?: any[]) => {
+    const listCategories = (list || []).flatMap((p: any) =>
+      Array.isArray(p?.category_ids) ? p.category_ids : []
+    );
+    const combined = Array.from(
+      new Set(
+        [
+          ...(Array.isArray(apiCategories) ? apiCategories : []),
+          ...listCategories,
+        ].filter((c): c is string => typeof c === "string" && c.trim() !== "")
+      )
+    );
+    if (combined.length === 0) {
+      return DEFAULT_PRIVILEGES_CATEGORIES;
+    }
+    return ["Semua", ...combined.filter((c) => c.toLowerCase() !== "all" && c.toLowerCase() !== "semua")];
+  };
+
   const getPrivileges = async (token: string) => {
     if (token != '') {
       try {
@@ -79,12 +105,14 @@ const PrivilegesPage: React.FC = () => {
           access_token: token,
         }
         const res = await postRequest('/privileges', data)
-        console.log(res, 'check here privileges')
         if (res) {
-          setPrivileges(res?.data?.result?.data)
-          setStoragePrivileges(res?.data?.result?.data)
-          setPrivilegesCategories(res?.data?.result?.category)
-          setStoragePrivilegesCategories(res?.data?.result?.category)
+          const list = res?.data?.result?.data || [];
+          const apiCat = res?.data?.result?.category;
+          const mergedCat = extractCategories(list, apiCat);
+          setPrivileges(list);
+          setStoragePrivileges(list);
+          setPrivilegesCategories(mergedCat);
+          setStoragePrivilegesCategories(mergedCat);
         }
       } catch (err: any) {
         console.log(err, 'check error')
@@ -109,12 +137,13 @@ const PrivilegesPage: React.FC = () => {
     return list.filter((priv: any) => {
       const matchesCategory =
         cat === "all" ||
+        cat === "semua" ||
         (Array.isArray(priv?.category_ids) &&
           priv.category_ids.map((c: string) => String(c).toLowerCase()).includes(cat));
       const matchesQuery =
         !q ||
-        priv?.shop?.toLowerCase().includes(q) ||
-        priv?.title?.toLowerCase().includes(q);
+        String(priv?.shop ?? "").toLowerCase().includes(q) ||
+        String(priv?.title ?? "").toLowerCase().includes(q);
       return matchesCategory && matchesQuery;
     });
   };
@@ -125,12 +154,13 @@ const PrivilegesPage: React.FC = () => {
     setIsSearching(false)
   }
 
-  const handleCategories = async (_e: any, name: string) => {
+  const handleCategories = async (name: string) => {
     const storagePrivileges = (await StoragePrivileges()) ?? []
-    const nextCategory = name || "all"
+    const nextCategory = name.toLowerCase() === "semua" ? "all" : name
     window.localStorage.setItem("categoryFilter", nextCategory)
     setCategoryFilter(nextCategory)
     setPrivileges(applyPrivilegeFilters(storagePrivileges, nextCategory, userInput))
+    modal.current?.dismiss()
   }
 
   useIonViewWillEnter(async () => {
@@ -143,20 +173,23 @@ const PrivilegesPage: React.FC = () => {
     setUserInput("")
     setCategoryFilter("all")
 
-    if (!storagePrivileges || !storagePrivilegesCategories) {
+    if (!storagePrivileges || !storagePrivilegesCategories || storagePrivilegesCategories.length === 0) {
       setIsLoading(true)
       await getPrivileges(token)
     } else {
       setPrivileges(storagePrivileges)
-      setPrivilegesCategories(storagePrivilegesCategories)
+      setPrivilegesCategories(
+        storagePrivilegesCategories.length > 0
+          ? storagePrivilegesCategories
+          : DEFAULT_PRIVILEGES_CATEGORIES
+      )
       setIsLoading(false)
     }
 
-    if (!storageHeader) {
-      getHeaderSrc(token)
-    } else {
-      setHeaderSrc(storageHeader)
+    if (storageHeader) {
+      setHeaderSrc(storageHeader);
     }
+    getHeaderSrc(token);
   });
 
   return (
@@ -175,7 +208,7 @@ const PrivilegesPage: React.FC = () => {
               />
             </IonButtons>
           </IonToolbar> */}
-        <IonRow class="ion-page-header-sm ion-justify-content-center ion-align-items-center" style={{ backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` }}>
+        <IonRow class="ion-page-header-sm ion-justify-content-center ion-align-items-center" style={headerSrc ? { backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` } : undefined}>
           <h1
             className="ion-text-3xl ion-text-uppercase ion-font-semibold ion-text-light"
             style={{ wordSpacing: "30px" }}
@@ -230,34 +263,39 @@ const PrivilegesPage: React.FC = () => {
         <IonModal
           ref={modal}
           trigger="open-modal"
-          initialBreakpoint={0.25}
-          breakpoints={[0, 0.25, 0.5, 0.75]}
+          initialBreakpoint={0.4}
+          breakpoints={[0, 0.4, 0.7]}
+          handleBehavior="cycle"
         >
+          <IonHeader>
+            <IonToolbar>
+              <IonTitle className="ion-text-sm ion-font-semibold">Filter Kategori</IonTitle>
+              <IonButtons slot="end">
+                <IonButton onClick={() => modal.current?.dismiss()}>
+                  <IonIcon icon={closeOutline} />
+                </IonButton>
+              </IonButtons>
+            </IonToolbar>
+          </IonHeader>
           <IonContent className="ion-padding">
-            {/* <IonSearchbar onClick={() => modal.current?.setCurrentBreakpoint(0.75)} placeholder="Search"></IonSearchbar> */}
-            <IonList>
-              {privilegesCategories && privilegesCategories.map((value: any, index) => {
+            <IonList lines="full">
+              {(privilegesCategories.length > 0 ? privilegesCategories : DEFAULT_PRIVILEGES_CATEGORIES).map((value: string, index: number) => {
+                const isSelected =
+                  categoryFilter === value.toLowerCase() ||
+                  (value.toLowerCase() === "semua" && (categoryFilter === "all" || !categoryFilter));
                 return (
-                  <IonItem key={index} onClick={(e) => handleCategories(e, value)} color={categoryFilter === value ? "primary" : ""}>
-                    <IonText>{value.toUpperCase()}</IonText>
+                  <IonItem
+                    key={index}
+                    button
+                    onClick={() => handleCategories(value)}
+                    color={isSelected ? "light" : undefined}
+                  >
+                    <IonLabel className={isSelected ? "ion-font-bold" : undefined}>
+                      {value.toUpperCase()}
+                    </IonLabel>
                   </IonItem>
-                )
+                );
               })}
-              {/* <IonItem>
-                <IonText>Fashion</IonText>
-              </IonItem>
-              <IonItem>
-                <IonText>F&B</IonText>
-              </IonItem>
-              <IonItem>
-                <IonText>Beauty</IonText>
-              </IonItem>
-              <IonItem>
-                <IonText>Lifestyle</IonText>
-              </IonItem>
-              <IonItem>
-                <IonText>Kids</IonText>
-              </IonItem> */}
             </IonList>
           </IonContent>
         </IonModal>

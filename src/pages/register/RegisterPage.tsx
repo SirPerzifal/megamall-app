@@ -21,8 +21,7 @@ import {
 } from "@ionic/react";
 import "./RegisterPage.css";
 import { BaseSyntheticEvent, SyntheticEvent, useState } from "react";
-import useHideIonTabBar from "../../hooks/UserHideIonTabBar";
-import { arrowBackCircleOutline, chevronBackOutline } from "ionicons/icons";
+import { chevronBackOutline } from "ionicons/icons";
 import { useHistory } from "react-router";
 import useStorage from "../../hooks/useStorage";
 import {
@@ -32,8 +31,8 @@ import {
   IonInputCustomEvent,
 } from "@ionic/core";
 import { postRequest } from "../../service/axios-api";
-import AccessToken from "../../hooks/useAccessToken";
 import { FirebaseMessaging } from "@capacitor-firebase/messaging";
+import PasswordField from "../../components/PasswordField/PasswordField";
 
 interface IPayload {
   access_token: string;
@@ -48,7 +47,6 @@ interface IPayload {
 }
 
 const RegisterPage: React.FC = () => {
-  useHideIonTabBar();
   const { StorageAccessToken, setStorageUser } = useStorage;
   const history = useHistory();
   const [payload, setPayload] = useState<IPayload>({
@@ -241,34 +239,26 @@ const RegisterPage: React.FC = () => {
             ></IonInput>
           </IonRow>
           <IonRow>
-            <IonInput
+            <PasswordField
               label="KATA SANDI"
-              className="ion-custom-input"
-              labelPlacement="floating"
               placeholder="masukkan kata sandi"
-              type="password"
-              clearOnEdit={false}
-              onIonInput={(e) => {
-                handleChange(e);
-              }}
-              value={payload.password}
               name="password"
-            ></IonInput>
+              value={payload.password}
+              onIonInput={(value) =>
+                setPayload((prev) => ({ ...prev, password: value }))
+              }
+            />
           </IonRow>
           <IonRow>
-            <IonInput
+            <PasswordField
               label="KONFIRMASI KATA SANDI"
-              className="ion-custom-input"
-              labelPlacement="floating"
               placeholder="masukkan kata sandi kembali"
-              type="password"
-              clearOnEdit={false}
-              onIonInput={(e) => {
-                handleChange(e);
-              }}
-              value={payload.confirm_password}
               name="confirm_password"
-            ></IonInput>
+              value={payload.confirm_password}
+              onIonInput={(value) =>
+                setPayload((prev) => ({ ...prev, confirm_password: value }))
+              }
+            />
           </IonRow>
           <IonRow className="ion-margin-top">
             <IonText className="ion-text-sm ion-text-uppercase ion-font-bold">

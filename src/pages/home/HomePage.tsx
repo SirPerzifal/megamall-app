@@ -89,7 +89,7 @@ export interface IPromotions {
 
 const HomePage: React.FC = () => {
   const { StorageAccessToken, StorageUserQr, StorageUser, StorageUserData, setStorageUserQr, setStorageUserData, setStorageHomeBanner, StorageHomeBanner, setStorageHomePromotions, StorageHomePromotions, setStorageHomePointItems, StorageHomePointItems, setStorageHeader, StorageHeader } = useStorage
-  const { uid, setUid } = useContext(AuthProvider);
+  const { uid, setUid, setIsGuest } = useContext(AuthProvider);
   const history = useHistory();
 
   // const [showNotifications, setShowNotifications] =
@@ -202,124 +202,160 @@ const HomePage: React.FC = () => {
     setIsLoading(false)
   }
 
-  const getBanners = async (token: string) => {
-    if (token != '') {
-      try {
+  const getBanners = async (token?: string | null) => {
+    try {
+      const activeToken = token || (await StorageAccessToken());
+      if (activeToken) {
         const data = {
-          access_token: token,
+          access_token: activeToken,
+        };
+        const res = await postRequest('/banners', data);
+        const bannerData = res?.data?.result?.data;
+        if (bannerData && Array.isArray(bannerData) && bannerData.length > 0) {
+          setBanners(bannerData);
+          setStorageHomeBanner(bannerData);
         }
-        const res = await postRequest('/banners', data)
-        setBanners(res?.data?.result?.data)
-        setStorageHomeBanner(res?.data?.result?.data)
-      } catch (err: any) {
-        console.log(err, 'check error banner')
       }
+    } catch (err: any) {
+      console.log(err, 'check error banner');
+    } finally {
+      setIsBannerLoading(false);
     }
-    setIsBannerLoading(false)
-  }
+  };
 
-  const getPromotions = async (token: string) => {
-    if (token != '') {
-      try {
-        const active = await fetchActivePromotions(token, 5)
-        setPromotions(active)
-        setStorageHomePromotions(active)
-      } catch (err: any) {
-        console.log(err)
+  const getPromotions = async (token?: string | null) => {
+    try {
+      const activeToken = token || (await StorageAccessToken());
+      if (activeToken) {
+        const active = await fetchActivePromotions(activeToken, 5);
+        if (active && Array.isArray(active) && active.length > 0) {
+          setPromotions(active);
+          setStorageHomePromotions(active);
+        }
       }
+    } catch (err: any) {
+      console.log(err);
+    } finally {
+      setIsPromotionsLoading(false);
     }
-    setIsPromotionsLoading(false)
-  }
+  };
 
-  const getPointItems = async (token: string) => {
-    if (token != '') {
-      try {
+  const getPointItems = async (token?: string | null) => {
+    try {
+      const activeToken = token || (await StorageAccessToken());
+      if (activeToken) {
         const data = {
-          access_token: token
+          access_token: activeToken,
+        };
+        const res = await postRequest('/point-redemption?limit=5', data);
+        const items = res?.data?.result?.data;
+        if (items) {
+          setPointItems(items);
+          setStorageHomePointItems(items);
         }
-        const res = await postRequest('/point-redemption?limit=5', data)
-        setPointItems(res?.data?.result?.data)
-        setStorageHomePointItems(res?.data?.result?.data)
-      } catch (err: any) {
-        console.log(err)
       }
+    } catch (err: any) {
+      console.log(err);
+    } finally {
+      setIsPointItemsLoading(false);
     }
-    setIsPointItemsLoading(false)
-  }
+  };
 
-  const getHeaderSrc = async (token: string) => {
-    if (token != '') {
-      try {
+  const getHeaderSrc = async (token?: string | null) => {
+    try {
+      const activeToken = token || (await StorageAccessToken());
+      if (activeToken) {
         const data = {
-          access_token: token
+          access_token: activeToken,
+        };
+        const res = await postRequest('/main-banner', data);
+        const banner = res?.data?.result?.banner;
+        if (banner) {
+          setHeaderSrc(banner);
+          setStorageHeader(banner);
         }
-        const res = await postRequest('/main-banner', data)
-        setHeaderSrc(res?.data?.result?.banner)
-        if (res?.data?.result?.banner) {
-          setStorageHeader(res?.data?.result?.banner)
-        }
-      } catch (err: any) {
-        console.log(err)
       }
+    } catch (err: any) {
+      console.log(err);
     }
-    // setIsPointItemsLoading(false)
-  }
+  };
 
   useIonViewWillEnter(async () => {
-    const token = await StorageAccessToken()
-    const storageUid = await StorageUser()
-    const user = await StorageUserData()
-    const storageBanner = await StorageHomeBanner()
-    const storagePromotions = await StorageHomePromotions(true)
-    const storagePointItems = await StorageHomePointItems(true)
-    const storageHeader = await StorageHeader()
-    const userQr = await StorageUserQr()
+    // 1. Immediately read all cached assets from storage so UI renders INSTANTLY (0 delay)
+    const [storageHeader, storageBanner, storagePromotions, storagePointItems, storageUid, user, userQr] = await Promise.all([
+      StorageHeader(),
+      StorageHomeBanner(),
+      StorageHomePromotions(true),
+      StorageHomePointItems(true),
+      StorageUser(),
+      StorageUserData(),
+      StorageUserQr(),
+    ]);
 
-    // Fetch when cache is missing OR profile fields are empty (common right after login)
-    if (!user || !user.phone_no || !storageUid) {
-      setIsLoading(true)
-      await getUser(token, storageUid)
+    if (storageHeader) {
+      setHeaderSrc(storageHeader);
+    }
+    if (storageBanner && storageBanner.length > 0) {
+      setBanners(storageBanner);
+      setIsBannerLoading(false);
     } else {
-      setUser(user)
+      setIsBannerLoading(true);
+    }
+    if (storagePromotions && storagePromotions.length > 0) {
+      setPromotions(storagePromotions);
+      setIsPromotionsLoading(false);
+    } else {
+      setIsPromotionsLoading(true);
+    }
+    if (storagePointItems && storagePointItems.length > 0) {
+      setPointItems(storagePointItems);
+      setIsPointItemsLoading(false);
     }
 
-    if (!storagePromotions) {
-      setIsPromotionsLoading(true)
-      getPromotions(token)
-    } else {
-      // Re-filter cached list in case promos expired since last open
-      setPromotions(filterActivePromotions(storagePromotions))
+    if (storageUid && uid) {
+      if (user && user.phone_no) {
+        setUser(user);
+      }
     }
 
-    if (!storageBanner) {
-      setIsBannerLoading(true)
-      getBanners(token)
-    } else {
-      setBanners(storageBanner)
-    }
+    // 2. Token retrieval
+    const token = await StorageAccessToken();
 
-    if (!storagePointItems) {
-      setIsPointItemsLoading(true)
-      await getPointItems(token)
-    } else {
-      setPointItems(storagePointItems)
-    }
-
-    const resolvedUser = (!user || !user.phone_no) ? null : user
-    if (!userQr) {
-      if (resolvedUser?.qr_code) {
-        await generateQR(resolvedUser.qr_code)
+    // 3. User profile (if authenticated)
+    if (storageUid && uid) {
+      if (!user || !user.phone_no) {
+        setIsLoading(true);
+        await getUser(token, storageUid);
+      } else {
+        getUser(token, storageUid);
       }
     } else {
-      setQrSource(userQr)
+      setIsLoading(false);
     }
 
-    if (!storageHeader) {
-      getHeaderSrc(token)
+    // 4. Fetch / refresh promotions
+    getPromotions(token);
+
+    // 5. Fetch / refresh banners
+    getBanners(token);
+
+    // 6. Fetch / refresh point items (only for authenticated members)
+    if (uid) {
+      getPointItems(token);
+    }
+
+    // 7. Fetch / refresh header
+    getHeaderSrc(token);
+
+    // 8. User QR
+    const resolvedUser = (!user || !user.phone_no) ? null : user;
+    if (!userQr) {
+      if (resolvedUser?.qr_code) {
+        await generateQR(resolvedUser.qr_code);
+      }
     } else {
-      setHeaderSrc(storageHeader)
+      setQrSource(userQr);
     }
-
   });
 
   const handleRefresh = async (event: CustomEvent<RefresherEventDetail>) => {
@@ -348,17 +384,22 @@ const HomePage: React.FC = () => {
     <>
       <IonPage>
         <IonHeader className="ion-header" mode="ios">
-          <IonRow class="ion-page-header ion-justify-content-end ion-align-items-start" style={{ backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` }}>
-            <button
-              type="button"
-              className="ion-margin-horizontal ion-mt-8 ion-notification-btn"
-              aria-label="Notifikasi"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                history.push("/home/notifications");
-              }}
-            >
+          {uid ? (
+            <>
+              <IonRow
+                className="ion-page-header ion-justify-content-end ion-align-items-start"
+                style={headerSrc ? { backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` } : undefined}
+              >
+                <button
+                  type="button"
+                  className="ion-margin-horizontal ion-mt-8 ion-notification-btn"
+                  aria-label="Notifikasi"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    history.push("/home/notifications");
+                  }}
+                >
               {user.is_unread_notification ? (
                 <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none">
                   <path d="M38.7501 10.002C38.7515 9.0387 38.4746 8.09553 37.9527 7.28587C37.4308 6.47621 36.6862 5.83454 35.8083 5.43802C34.9304 5.0415 33.9567 4.907 33.0042 5.05071C32.0517 5.19441 31.161 5.6102 30.4392 6.24807C30.0484 6.59278 29.7134 6.99601 29.4462 7.44338V7.44807C29.404 7.51838 29.3642 7.59026 29.3251 7.66213L29.3063 7.70041C29.2735 7.76213 29.2431 7.82463 29.2134 7.88791C29.204 7.90744 29.1954 7.92697 29.1868 7.94651C29.161 8.00354 29.136 8.06135 29.1126 8.11994C29.1024 8.14416 29.0931 8.16838 29.0837 8.1926C29.0626 8.24729 29.0423 8.30197 29.0228 8.35744L28.9946 8.44025C28.9774 8.49338 28.961 8.54729 28.9454 8.60119C28.936 8.63166 28.9274 8.66135 28.9196 8.69182C28.9048 8.74416 28.8923 8.79729 28.8798 8.84807C28.872 8.8801 28.8642 8.91213 28.8571 8.94416C28.8462 8.99729 28.836 9.05119 28.8267 9.10041C28.8204 9.13322 28.8142 9.16604 28.8087 9.19885C28.8001 9.25354 28.7931 9.30901 28.786 9.36447C28.7821 9.39651 28.7774 9.42854 28.7735 9.46135C28.7673 9.52151 28.7634 9.58166 28.7587 9.6426C28.7587 9.67072 28.754 9.69885 28.7524 9.72697C28.7478 9.81604 28.7446 9.9051 28.7446 9.99572C28.7446 10.0738 28.7446 10.152 28.7509 10.2254V10.2754C28.755 10.3488 28.7605 10.4223 28.7673 10.4957L28.772 10.5332C28.779 10.5996 28.7868 10.6653 28.797 10.7301C28.797 10.7434 28.797 10.7574 28.8024 10.7707C28.8134 10.8418 28.8267 10.9121 28.8407 10.9824C28.8407 10.9996 28.8478 11.016 28.8509 11.0332C28.8649 11.1004 28.8806 11.1676 28.8978 11.234V11.2488C28.9157 11.3184 28.9353 11.3863 28.9563 11.4543L28.9728 11.5074C28.9938 11.5738 29.0157 11.6387 29.0392 11.7035C29.0438 11.7176 29.0493 11.7317 29.0548 11.7457C29.0759 11.8012 29.0978 11.8567 29.1204 11.9113C29.1267 11.9278 29.1329 11.9434 29.1399 11.959C29.1665 12.0207 29.1938 12.0824 29.2228 12.1434L29.2485 12.1957C29.2759 12.2504 29.3032 12.3051 29.3321 12.359C29.7399 13.1169 30.3355 13.7574 31.0618 14.2192C31.2525 14.341 31.4514 14.4493 31.6571 14.5434L31.6876 14.5574C31.8261 14.6199 31.9675 14.6762 32.1118 14.7262L32.186 14.7512L32.3032 14.7879C32.3384 14.7988 32.3735 14.8082 32.4095 14.8184L32.5595 14.8574L32.6946 14.8887L32.7845 14.9067L32.9274 14.9324L33.0009 14.9442C33.0712 14.9543 33.1423 14.9637 33.2134 14.9715L33.2735 14.977C33.3306 14.9817 33.3884 14.9863 33.4462 14.9895L33.5134 14.9934C33.5915 14.9934 33.6649 14.9996 33.7415 14.9996C33.8321 14.9996 33.9212 14.9996 34.0103 14.9918L34.0946 14.9856C34.1556 14.9809 34.2157 14.977 34.2759 14.9707L34.3735 14.9582C34.4282 14.9512 34.4837 14.9442 34.5384 14.9356L34.6368 14.9176C34.6899 14.9082 34.7438 14.8981 34.7931 14.8871L34.8892 14.8645C34.9423 14.852 34.9954 14.8395 35.0454 14.8246C35.0759 14.8168 35.1056 14.8082 35.136 14.7988C35.1899 14.7832 35.2438 14.7668 35.297 14.7496L35.3798 14.7215C35.4353 14.702 35.4899 14.6817 35.5446 14.6606L35.6173 14.6317C35.6759 14.6082 35.7337 14.5832 35.7907 14.5574L35.8493 14.5309C35.9126 14.5012 35.9751 14.4707 36.0368 14.4379L36.0751 14.4192C36.147 14.3801 36.2188 14.341 36.2892 14.2981H36.2938C36.7448 14.033 37.1518 13.6993 37.5001 13.309C38.3068 12.3964 38.7514 11.22 38.7501 10.002Z" fill="#FF0000" />
@@ -452,6 +493,42 @@ const HomePage: React.FC = () => {
               </IonRow>
             </IonCardContent>
           </IonCard>
+            </>
+          ) : (
+            <IonRow
+              className="ion-page-header-sm ion-justify-content-center ion-align-items-center"
+              style={{
+                ...(headerSrc ? { backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` } : {}),
+                position: "relative",
+              }}
+            >
+              <button
+                type="button"
+                className="ion-margin-horizontal ion-notification-btn"
+                aria-label="Notifikasi"
+                style={{ position: "absolute", top: "12px", right: "8px" }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setIsGuest?.(false);
+                  history.push("/login");
+                }}
+              >
+                <IonIcon
+                  icon={mailUnread}
+                  className="ion-icon"
+                  size="large"
+                  color="light"
+                />
+              </button>
+              <h1
+                className="ion-text-3xl ion-text-uppercase ion-font-semibold ion-text-light"
+                style={{ wordSpacing: "30px", margin: 0 }}
+              >
+                <IonText style={{ wordSpacing: "30px" }}>home</IonText>
+              </h1>
+            </IonRow>
+          )}
         </IonHeader>
         <IonContent>
           <IonRefresher
@@ -465,17 +542,8 @@ const HomePage: React.FC = () => {
           >
             <IonRefresherContent className="ion-remove-bg"></IonRefresherContent>
           </IonRefresher>
-          {/* <IonRefresher slot="fixed" style={{backgroundColor: "#FFF"}} onIonRefresh={handleRefresh} pullFactor={0.5} pullMin={100} pullMax={200}>
-            <IonRefresherContent
-              style={{backgroundColor: "#FFF"}}
-              pullingIcon={chevronDownCircleOutline}
-              pullingText="Pull to refresh"
-              refreshingSpinner="circles"
-              refreshingText="Refreshing..."
-            ></IonRefresherContent>
-          </IonRefresher> */}
-          <IonRow className="ion-h-20"></IonRow>
-          <IonRow className="">
+          {uid && <IonRow className="ion-h-20"></IonRow>}
+          <IonRow className={uid ? "" : "ion-mt-2"}>
             <h5
               className="ion-margin-start ion-text-uppercase ion-font-semibold ion-text-base"
               style={{ marginBottom: "0" }}
@@ -502,22 +570,20 @@ const HomePage: React.FC = () => {
             allowTouchMove={true}
             className="ion-margin"
           >
-            {!isBannerLoading ? (
-              banners && banners.length > 0 ? (
-                banners.map((value: any, index: number) => {
-                  const bannerBase64 = typeof value === 'string' ? value : value?.banner || value?.image || value?.main_banner || '';
-                  return (
-                    <SwiperSlide key={index} className="ion-h-24">
-                      <IonImg
-                        src={`data:image/png;base64,${bannerBase64}`}
-                        alt="Megamall Banner"
-                        className="ion-h-auto ion-w-full ion-mx-2 ion-rounded-md show"
-                        onIonImgDidLoad={(e: any) => e.target.classList.add('show')}
-                      />
-                    </SwiperSlide>
-                  );
-                })
-              ) : null
+            {!isBannerLoading && banners && banners.length > 0 ? (
+              banners.map((value: any, index: number) => {
+                const bannerBase64 = typeof value === 'string' ? value : value?.banner || value?.image || value?.main_banner || '';
+                return (
+                  <SwiperSlide key={index} className="ion-h-24">
+                    <IonImg
+                      src={`data:image/png;base64,${bannerBase64}`}
+                      alt="Megamall Banner"
+                      className="ion-h-auto ion-w-full ion-mx-2 ion-rounded-md show"
+                      onIonImgDidLoad={(e: any) => e.target.classList.add('show')}
+                    />
+                  </SwiperSlide>
+                );
+              })
             ) : (
               <>
                 <SwiperSlide>
@@ -602,8 +668,8 @@ const HomePage: React.FC = () => {
                   <div>Empty Promotion</div>
                 )} */}
 
-                {!isPromotionsLoading ? (
-                  promotions && promotions.map((value: any, index: number) => {
+                {!isPromotionsLoading && promotions && promotions.length > 0 ? (
+                  promotions.map((value: any, index: number) => {
                     return (
                       <IonCol
                         size="6"
@@ -623,10 +689,14 @@ const HomePage: React.FC = () => {
                           />
                         </IonRouterLink>
                       </IonCol>
-                      // <IonItem className="ion-w-1-2" key={index} lines="none" button routerLink={`/home/promotions/${value?.id}`} detail={false}>
-                      // </IonItem>
-                    )
+                    );
                   })
+                ) : !isPromotionsLoading ? (
+                  <IonCol size="12" className="ion-text-center ion-padding">
+                    <IonText className="ion-text-sm" color="medium">
+                      Tidak ada promo aktif
+                    </IonText>
+                  </IonCol>
                 ) : (
                   <React.Fragment>
                     <IonCol

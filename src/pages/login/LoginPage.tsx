@@ -4,7 +4,6 @@ import {
   IonButton,
   IonContent,
   IonGrid,
-  IonIcon,
   IonImg,
   IonInput,
   IonLoading,
@@ -12,30 +11,29 @@ import {
   IonRouterLink,
   IonRow,
   IonText,
-  useIonRouter,
   useIonViewWillEnter,
 } from "@ionic/react";
 import "./LoginPage.css";
-import { BaseSyntheticEvent, useEffect, useState } from "react";
-import useHideIonTabBar from "../../hooks/UserHideIonTabBar";
+import { BaseSyntheticEvent, useContext, useEffect, useState } from "react";
 import { postRequest } from "../../service/axios-api";
 import useStorage from "../../hooks/useStorage";
 import { useAuth } from '../../hooks/useAuth';
-import { eyeOffOutline, eyeOutline } from "ionicons/icons";
+import { AuthProvider } from "../../context/AuthContext";
 import { App } from '@capacitor/app';
+import { useHistory } from "react-router-dom";
+import PasswordField from "../../components/PasswordField/PasswordField";
 
 
 const LoginPage: React.FC = () => {
-  useHideIonTabBar();
   const { StorageAccessToken, setStorageUser, removeStorageUserData } = useStorage
-  const ionRouter = useIonRouter();
+  const history = useHistory();
+  const { setIsGuest } = useContext(AuthProvider);
   const [phoneNumber, setPhoneNumber] = useState<string | null>(null)
   const [password, setPassword] = useState<string>('')
   const [accessToken, setAccessToken] = useState<string>('')
   const [isError, setIsError] = useState<boolean>(false)
   const [errorMessage, setErrorMessage] = useState<string>('')
   const [isLoading, setIsLoading] = useState<boolean>(false)
-  const [showPassword, setShowPassword] = useState<boolean>(false)
   const { login } = useAuth();
 
   useEffect(() => {
@@ -48,8 +46,10 @@ const LoginPage: React.FC = () => {
   }, [])
 
   useIonViewWillEnter(async () => {
-    let accessToken = await StorageAccessToken()
-    setAccessToken(accessToken)
+    let token = await StorageAccessToken();
+    if (token) {
+      setAccessToken(token);
+    }
   });
 
   const handleLogin = async (e: BaseSyntheticEvent) => {
@@ -85,11 +85,12 @@ const LoginPage: React.FC = () => {
         // Drop stale cached profile so Home/Directory fetch fresh data after login
         await removeStorageUserData();
         await setStorageUser(uid);
-        await login(String(uid));
         setPhoneNumber(null);
         setPassword('');
-        // Reset Ionic stack so iOS swipe-back cannot reveal Login under Home
-        ionRouter.push('/home', 'root', 'replace');
+        setIsGuest(false);
+        // Set auth → App swaps Login outlet for fresh MainTabs; land on Home
+        await login(String(uid));
+        history.replace('/home');
       } else {
         const errMessage = result?.message || res?.data?.message || "Nomor ponsel atau kata sandi salah";
         setErrorMessage(errMessage);
@@ -112,6 +113,13 @@ const LoginPage: React.FC = () => {
   const handleChange = (e: InputChangeEventDetail) => {
     console.log(e)
   }
+
+  const handleSkip = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setIsGuest(true);
+    StorageAccessToken();
+    history.replace("/home");
+  };
 
   return (
     <IonPage>
@@ -154,38 +162,13 @@ const LoginPage: React.FC = () => {
               type="number"
             ></IonInput>
           </IonRow>
-          <IonRow className="ion-position-relative ion-align-items-center ion-justify-content-end">
-            <IonInput
-              key={showPassword ? "text" : "password"}
+          <IonRow>
+            <PasswordField
               label="KATA SANDI"
-              className="ion-custom-input ion-password-input"
-              labelPlacement="floating"
               placeholder="masukkan kata sandi"
-              type={showPassword ? "text" : "password"}
-              clearOnEdit={false}
               value={password}
-              onIonInput={(e) => setPassword(e.detail.value ?? '')}
-            >
-              <IonButton
-                slot="end"
-                fill="clear"
-                type="button"
-                className="ion-password-toggle"
-                aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setShowPassword((prev) => !prev);
-                }}
-              >
-                <IonIcon
-                  icon={showPassword ? eyeOutline : eyeOffOutline}
-                  className="ion-icon ion-w-6"
-                  size="large"
-                  color="dark"
-                />
-              </IonButton>
-            </IonInput>
+              onIonInput={setPassword}
+            />
           </IonRow>
 
           <IonRow className="ion-justify-content-end">
@@ -227,14 +210,22 @@ const LoginPage: React.FC = () => {
               >
                 Daftar
               </IonRouterLink>
-              {/* <IonRouterLink
-                routerDirection="forward"
-                href="/signup"
-                className="ion-underline"
-              >
-                Daftar
-              </IonRouterLink> */}
             </IonText>
+          </IonRow>
+
+          <IonRow className="ion-justify-content-center" style={{ marginTop: "6px", marginBottom: "4px" }}>
+            <IonText color="medium">-</IonText>
+          </IonRow>
+
+          <IonRow className="ion-justify-content-center">
+            <a
+              href="#skip"
+              onClick={handleSkip}
+              className="ion-underline ion-text-sm"
+              style={{ color: "#358246", fontWeight: "600", textDecoration: "underline", cursor: "pointer" }}
+            >
+              lewati untuk nanti
+            </a>
           </IonRow>
 
           <IonRow className="ion-margin-top ion-justify-content-center">

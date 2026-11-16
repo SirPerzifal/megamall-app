@@ -1,33 +1,50 @@
 import AccessToken from "./useAccessToken";
 import { IUser } from "../pages/home/HomePage";
 import storage, { ensureStorage } from "./storageClient";
+import { clearSessionUid, syncSessionUid, writeLocalUid } from "../utils/sessionUid";
 
-const StorageAccessToken = async () => {
-    try {
-        await ensureStorage();
-        let token = await storage.get('token');
+let inFlightStorageTokenPromise: Promise<string> | null = null;
 
-        const hoursNow = new Date().getHours()
-        const dateNow = new Date().getDate()
-        const tokenExpiry = await storage.get('token-expiry')
-
-        if (tokenExpiry != null) {
-            if (hoursNow > tokenExpiry.split("-")[1] || dateNow > tokenExpiry.split("-")[0]) {
-                token = await AccessToken()
-                const hours = [0, 1].map(function (toAdd) { return (hoursNow + toAdd * 6) % 24; });
-                const tokenExpiration = `${dateNow}-${hours[hours.length - 1]}`
-                await storage.set('token-expiry', tokenExpiration)
-            }
-        }
-
-        if (!token) {
-            token = await AccessToken()
-            return token || null
-        }
-        return token
-    } catch (error) {
-        return null
+const StorageAccessToken = async (): Promise<string> => {
+    if (inFlightStorageTokenPromise) {
+        return inFlightStorageTokenPromise;
     }
+
+    inFlightStorageTokenPromise = (async () => {
+        try {
+            await ensureStorage();
+            let token = await storage.get('token');
+            const tokenExpiry = await storage.get('token-expiry');
+
+            if (tokenExpiry != null) {
+                const isExpired = typeof tokenExpiry === 'number'
+                    ? Date.now() > tokenExpiry
+                    : false;
+                if (isExpired) {
+                    const refreshedToken = await AccessToken();
+                    if (refreshedToken) {
+                        token = refreshedToken;
+                        await storage.set('token-expiry', Date.now() + 6 * 3600 * 1000);
+                    }
+                }
+            }
+
+            if (!token) {
+                token = await AccessToken();
+                if (token) {
+                    await storage.set('token-expiry', Date.now() + 6 * 3600 * 1000);
+                }
+                return (token || '') as string;
+            }
+            return (token || '') as string;
+        } catch (error) {
+            return '';
+        } finally {
+            inFlightStorageTokenPromise = null;
+        }
+    })();
+
+    return inFlightStorageTokenPromise;
 };
 
 const StorageUser = async () => {
@@ -40,10 +57,9 @@ const StorageUser = async () => {
     }
 };
 
-const setStorageUser = async (uid: number) => {
+const setStorageUser = async (uid: number | string) => {
     try {
-        await ensureStorage();
-        await storage.set('user', uid);
+        await syncSessionUid(uid);
     } catch (error) {
         return false
     }
@@ -61,8 +77,7 @@ const StorageUserAuth = async () => {
 
 const setStorageUserAuth = async (user: string | null) => {
     try {
-        await ensureStorage();
-        await storage.set('user-auth', user);
+        await syncSessionUid(user);
     } catch (error) {
         return false
     }
@@ -70,8 +85,7 @@ const setStorageUserAuth = async (user: string | null) => {
 
 const removeStorageUserAuth = async () => {
     try {
-        await ensureStorage();
-        await storage.remove('user-auth');
+        await clearSessionUid();
     } catch (error) {
         return false
     }
@@ -141,6 +155,25 @@ const StorageHomePromotions = async (isLimited: boolean) => {
         if (isLimited && promotions !== null && Array.isArray(promotions)) {
             return promotions.filter((val: any, i: any) => i < 5)
         }
+        return promotions ?? null
+    } catch (error) {
+        return null
+    }
+}
+
+const setStorageAllPromotions = async (promotions: Array<Object>) => {
+    try {
+        await ensureStorage();
+        await storage.set('all-promotions', promotions)
+    } catch (error) {
+        return false
+    }
+}
+
+const StorageAllPromotions = async () => {
+    try {
+        await ensureStorage();
+        const promotions = await storage.get('all-promotions');
         return promotions ?? null
     } catch (error) {
         return null
@@ -347,10 +380,16 @@ const StorageUserQr = async () => {
 const clearStorage = async () => {
     try {
         await ensureStorage();
-        await storage.clear()
-        return true
+        await storage.remove('user');
+        await storage.remove('user-auth');
+        await storage.remove('user-data');
+        await storage.remove('user-qr');
+        await storage.remove('point-histories');
+        sessionStorage.removeItem('isGuest');
+        writeLocalUid(null);
+        return true;
     } catch (error) {
-        return false
+        return false;
     }
 }
 
@@ -378,6 +417,8 @@ const useStorage = {
     StorageHomeBanner,
     setStorageHomePromotions,
     StorageHomePromotions,
+    setStorageAllPromotions,
+    StorageAllPromotions,
     setStorageUserQr,
     StorageUserQr,
     StoragePrivileges,

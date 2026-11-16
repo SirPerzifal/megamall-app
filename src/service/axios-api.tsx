@@ -32,17 +32,13 @@ axiosClient.interceptors.response.use(
                     if (originalRequest.data && typeof originalRequest.data === 'string') {
                         try {
                             const parsed = JSON.parse(originalRequest.data);
-                            if (parsed.access_token) {
-                                parsed.access_token = newToken;
-                                originalRequest.data = JSON.stringify(parsed);
-                            }
+                            parsed.access_token = newToken;
+                            originalRequest.data = JSON.stringify(parsed);
                         } catch (e) {
                             // ignore json parse error
                         }
                     } else if (originalRequest.data && typeof originalRequest.data === 'object') {
-                        if (originalRequest.data.access_token) {
-                            originalRequest.data.access_token = newToken;
-                        }
+                        originalRequest.data.access_token = newToken;
                     }
                     return axiosClient(originalRequest);
                 }

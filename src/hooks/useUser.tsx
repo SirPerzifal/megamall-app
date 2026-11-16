@@ -1,34 +1,20 @@
 import { useContext } from "react";
 import { AuthProvider } from "../context/AuthContext";
-import useStorage from "./useStorage";
-import { IUser } from "../pages/home/HomePage";
-
-// NOTE: optimally move this into a separate file
-// export interface User {
-//     id: string;
-//     name: string;
-//     email: string;
-//     authToken?: string;
-// }
+import { clearSessionUid, syncSessionUid } from "../utils/sessionUid";
 
 export const useUser = () => {
-    const { uid, setUid } = useContext(AuthProvider);
-    const { setStorageUserAuth, removeStorageUserAuth } = useStorage
-
-    // const { setItem } = useLocalStorage();
+    const { uid, setUid, setIsGuest } = useContext(AuthProvider);
 
     const addUser = async (user: string | null) => {
-        setUid(user);
-        if (user !== null) {
-            window.localStorage.setItem("userId", user)
-        }
-        await setStorageUserAuth(user);
+        const next = await syncSessionUid(user);
+        setUid(next);
     };
 
     const removeUser = async () => {
+        await clearSessionUid();
+        sessionStorage.removeItem("isGuest");
+        setIsGuest(false);
         setUid(null);
-        window.localStorage.removeItem("userId")
-        await removeStorageUserAuth()
     };
 
     return { uid, addUser, removeUser, setUid };
