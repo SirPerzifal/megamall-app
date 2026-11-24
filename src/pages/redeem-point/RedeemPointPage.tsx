@@ -178,7 +178,6 @@ const RedeemPointPage: React.FC = () => {
 
                 <IonModal
                     ref={modal}
-                    trigger="open-modal"
                     initialBreakpoint={0.35}
                     breakpoints={[0, 0.25, 0.35, 0.5, 0.75]}
                 >

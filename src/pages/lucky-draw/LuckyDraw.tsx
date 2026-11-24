@@ -146,10 +146,23 @@ const LuckyDrawPage: React.FC = () => {
     return (
         <IonPage>
             <IonHeader className="">
-                <IonGrid style={{ paddingTop: "40px", ...(headerSrc ? { backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` } : {}) }} className="ion-page-header-xs">
+                <IonGrid
+                    style={{
+                        paddingTop: "calc(env(safe-area-inset-top, 20px) + 8px)",
+                        position: "relative",
+                        ...(headerSrc ? { backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` } : {})
+                    }}
+                    className="ion-page-header-xs"
+                >
                     <IonBackButton
                         color="light"
-                        className="ion-position-absolute ion-mx-3"
+                        defaultHref="/profile"
+                        className="ion-position-absolute"
+                        style={{
+                            left: "12px",
+                            top: "calc(env(safe-area-inset-top, 20px) + 8px)",
+                            zIndex: 10,
+                        }}
                         text=""
                     />
                     <IonRow className="ion-justify-content-center ion-align-items-center">

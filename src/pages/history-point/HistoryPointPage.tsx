@@ -197,28 +197,27 @@ const HistoryPointPage: React.FC = () => {
     return (
         <IonPage>
             <IonHeader className="ion-header">
-                <IonRow class="ion-page-header-lg ion-justify-content-center ion-align-items-start" style={headerSrc ? { backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` } : undefined}>
-                    <IonRow className="ion-w-full ion-position-relative ion-justify-content-center">
+                <IonRow
+                    class="ion-page-header-lg ion-justify-content-center ion-align-items-start"
+                    style={{
+                        ...(headerSrc ? { backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` } : {}),
+                        paddingTop: "calc(env(safe-area-inset-top, 20px) + 8px)",
+                        position: "relative",
+                    }}
+                >
+                    <IonRow className="ion-w-full ion-position-relative ion-justify-content-center ion-align-items-center">
                         <IonBackButton
                             color="light"
-                            className="ion-position-absolute ion-margin-horizontal ion-mt-10"
-                            text=""
-                            style={{ left: "-30px", float: "left" }}
-                        />
-                        {/* <IonRouterLink
-                            color="dark"
-                            routerLink="/login"
-                            routerDirection="back"
-                            style={{ float: "left" }}
+                            defaultHref="/profile"
                             className="ion-position-absolute"
-                        >
-                            <IonIcon
-                                aria-hidden="true"
-                                icon={chevronBackOutline}
-                                size="large"
-                            />
-                        </IonRouterLink> */}
-                        <IonText className="ion-text-uppercase ion-font-bold ion-text-2xl ion-margin-horizontal ion-mt-10 ion-text-light">
+                            text=""
+                            style={{
+                                left: "12px",
+                                top: "0",
+                                zIndex: 10,
+                            }}
+                        />
+                        <IonText className="ion-text-uppercase ion-font-bold ion-text-2xl ion-margin-horizontal ion-text-light">
                             history point
                         </IonText>
                     </IonRow>

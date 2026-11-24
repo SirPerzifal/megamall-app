@@ -3,32 +3,31 @@ import {
   useIonViewWillEnter,
   useIonViewWillLeave,
 } from "@ionic/react";
-
-const setTabBarVisible = (visible: boolean) => {
-  const display = visible ? "flex" : "none";
-  const elements = document.getElementsByTagName(
-    "ion-tab-bar"
-  ) as HTMLCollectionOf<HTMLElement>;
-  for (let i = 0; i < elements.length; i++) {
-    elements[i].style.display = display;
-  }
-};
+import { useEffect } from "react";
+import { setBottomNavigationVisible } from "../components/KeyboardFabController";
 
 const onEnter: LifeCycleCallback = () => {
-  setTabBarVisible(false);
+  setBottomNavigationVisible(false);
 };
 
 const onLeave: LifeCycleCallback = () => {
-  setTabBarVisible(true);
+  setBottomNavigationVisible(true);
 };
 
 /**
- * Hide/show ion-tab-bar on page life cycle.
- * FAB visibility is owned by KeyboardFabController + auth gate in App.
+ * Hide/show bottom navigation (ion-tab-bar + QR fab) on page life cycle.
+ * Also registers useEffect cleanup to guarantee restoration if an unmount occurs.
  */
 const useHideIonTabBar = () => {
   useIonViewWillEnter(onEnter);
   useIonViewWillLeave(onLeave);
+
+  useEffect(() => {
+    setBottomNavigationVisible(false);
+    return () => {
+      setBottomNavigationVisible(true);
+    };
+  }, []);
 };
 
 export default useHideIonTabBar;

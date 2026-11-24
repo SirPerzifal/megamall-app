@@ -25,12 +25,63 @@ import {
   useIonViewWillEnter,
 } from "@ionic/react";
 import ExploreContainer from "../../components/ExploreContainer";
-import { chevronDownOutline, layersOutline, locationSharp, mapOutline, optionsOutline, pinOutline } from "ionicons/icons";
+import {
+  accessibilityOutline,
+  chevronDownOutline,
+  chevronForwardOutline,
+  fastFoodOutline,
+  gridOutline,
+  layersOutline,
+  locationSharp,
+  mapOutline,
+  optionsOutline,
+  pinOutline,
+  roseOutline,
+  shirtOutline,
+  sparklesOutline,
+  storefrontOutline,
+} from "ionicons/icons";
 import React, { SyntheticEvent, useEffect, useState } from "react";
 import "./DirectoriesPage.css";
 import DirectorySkeleton from "../../components/SkeletonLoad/DirectorySkeleton";
 import useStorage from "../../hooks/useStorage";
 import { postRequest } from "../../service/axios-api";
+import { setBottomNavigationVisible } from "../../components/KeyboardFabController";
+
+const hasValidImage = (image: any): boolean => {
+  if (!image) return false;
+  if (typeof image !== "string") return false;
+  const trimmed = image.trim();
+  if (trimmed === "" || trimmed === "false" || trimmed === "null" || trimmed === "undefined") {
+    return false;
+  }
+  return trimmed.length > 20;
+};
+
+const getCategoryIcon = (category: any) => {
+  const name = String(category?.name || "").toLowerCase();
+  const iconStr = String(category?.icon || "").toLowerCase();
+
+  if (iconStr.includes("shirt") || name.includes("fashion") || name.includes("pakaian") || name.includes("baju")) {
+    return shirtOutline;
+  }
+  if (iconStr.includes("fast") || name.includes("food") || name.includes("f&b") || name.includes("kuliner") || name.includes("restaurant") || name.includes("cafe")) {
+    return fastFoodOutline;
+  }
+  if (iconStr.includes("sparkles") || name.includes("beauty") || name.includes("kecantikan") || name.includes("salon")) {
+    return sparklesOutline;
+  }
+  if (iconStr.includes("rose") || name.includes("lifestyle") || name.includes("flower")) {
+    return roseOutline;
+  }
+  if (iconStr.includes("accessibility") || name.includes("kids") || name.includes("anak")) {
+    return accessibilityOutline;
+  }
+  if (iconStr.includes("grid") || name.includes("all") || name.includes("semua")) {
+    return gridOutline;
+  }
+  return storefrontOutline;
+};
 
 const DirectoriesPage: React.FC = () => {
   const { StorageAccessToken, StorageUser, setStorageFacilities, setStorageHeader, StorageHeader, StorageFacilities, setStorageCategories, StorageCategories, setStorageFacilitiesCategories, StorageFacilitiesCategories } = useStorage
@@ -44,6 +95,7 @@ const DirectoriesPage: React.FC = () => {
   const [categories, setCategories] = useState<Array<object>>([])
   const [facilitiesCategories, setFacilitiesCategories] = useState<Array<object>>([])
   const [headerSrc, setHeaderSrc] = useState<string | undefined>('')
+  const [imgErrors, setImgErrors] = useState<Record<string | number, boolean>>({})
 
   const getHeaderSrc = async (token?: string | null) => {
     try {
@@ -145,36 +197,34 @@ const DirectoriesPage: React.FC = () => {
   }
 
   useIonViewWillEnter(async () => {
+    setBottomNavigationVisible(true);
     const token = await StorageAccessToken()
     const storageFacilities = await StorageFacilities()
     const storageCategories = await StorageCategories()
     const storageFacilitiesCategories = await StorageFacilitiesCategories()
     const storageHeader = await StorageHeader()
 
-    if (!storageFacilities) {
-      await getFacilities(token)
+    if (storageHeader) {
+      setHeaderSrc(storageHeader)
+    }
+    getHeaderSrc(token)
+
+    if (storageCategories) {
+      setCategories(storageCategories)
     } else {
+      setIsLoading(true)
+    }
+    getDirectories(token)
+
+    if (storageFacilities) {
       setFacilities(storageFacilities)
     }
+    getFacilities(token)
 
-    if (!storageCategories) {
-      setIsLoading(true)
-      await getDirectories(token)
-    } else {
-      setCategories(storageCategories)
-      setIsLoading(false)
-    }
-
-    if (!storageFacilitiesCategories) {
-      await getFacilitiesCategories(token)
-    } else {
+    if (storageFacilitiesCategories) {
       setFacilitiesCategories(storageFacilitiesCategories)
     }
-
-    if (storageHeader) {
-      setHeaderSrc(storageHeader);
-    }
-    getHeaderSrc(token);
+    getFacilitiesCategories(token)
   });
 
   return (
@@ -241,25 +291,53 @@ const DirectoriesPage: React.FC = () => {
         {isStore && (
           <IonList className="ion-mt-3 ion-margin-horizontal" lines="none">
             {!isLoading ? (
-              categories && categories.map((value: any, index) => {
-                return (
-                  <IonItem
-                    key={index}
-                    className="ion-margin-vertical ion-categories-item"
-                    button
-                    detail={false}
-                    routerLink={`/directories/${value?.id}`}
-                    routerDirection="forward"
-                  >
-                    <IonImg
-                      src={`data:image/jpeg;base64,${value?.image}`}
-                      alt="All Categories"
-                      className="ion-w-full ion-h-auto"
-                      onIonImgDidLoad={(e: any) => e.target.classList.add('show')}
-                    />
-                  </IonItem>
-                )
-              })
+              categories && categories.length > 0 ? (
+                categories.map((value: any, index: number) => {
+                  const showImage = hasValidImage(value?.image) && !imgErrors[value?.id];
+                  return (
+                    <IonItem
+                      key={value?.id ?? index}
+                      className="ion-margin-vertical ion-categories-item"
+                      button
+                      detail={false}
+                      routerLink={`/directories/${value?.id}`}
+                      routerDirection="forward"
+                    >
+                      {showImage ? (
+                        <IonImg
+                          src={`data:image/jpeg;base64,${value.image}`}
+                          alt={value?.name || "Kategori"}
+                          className="ion-w-full ion-h-auto ion-rounded-xl"
+                          onIonImgDidLoad={(e: any) => e.target.classList.add('show')}
+                          onIonError={() => {
+                            setImgErrors((prev) => ({ ...prev, [value?.id]: true }));
+                          }}
+                        />
+                      ) : (
+                        <div className="category-fallback-card ion-w-full">
+                          <div className="category-fallback-content">
+                            <div className="category-fallback-icon-wrap">
+                              <IonIcon icon={getCategoryIcon(value)} className="category-fallback-icon" />
+                            </div>
+                            <div className="category-fallback-info">
+                              <h3 className="category-fallback-title">{value?.name || "Kategori"}</h3>
+                              <span className="category-fallback-subtitle">Lihat Toko & Tenant</span>
+                            </div>
+                          </div>
+                          <div className="category-fallback-action">
+                            <IonIcon icon={chevronForwardOutline} className="category-fallback-arrow" />
+                          </div>
+                        </div>
+                      )}
+                    </IonItem>
+                  );
+                })
+              ) : (
+                <div className="ion-text-center ion-padding ion-mt-5">
+                  <IonIcon icon={storefrontOutline} style={{ fontSize: "48px", color: "#358246" }} />
+                  <p className="ion-text-gray ion-mt-2">Belum ada kategori toko tersedia</p>
+                </div>
+              )
             ) : (
               <>
                 <DirectorySkeleton />

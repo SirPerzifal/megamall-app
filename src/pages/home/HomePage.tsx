@@ -59,6 +59,7 @@ import { AuthProvider } from "../../context/AuthContext";
 import QRCode from 'qrcode'
 import QrSkeleton from "../../components/SkeletonLoad/QrSkeleton";
 import { filterActivePromotions } from "../../utils/promotionDate";
+import { setBottomNavigationVisible } from "../../components/KeyboardFabController";
 
 
 export interface IUser {
@@ -228,10 +229,8 @@ const HomePage: React.FC = () => {
       const activeToken = token || (await StorageAccessToken());
       if (activeToken) {
         const active = await fetchActivePromotions(activeToken, 5);
-        if (active && Array.isArray(active) && active.length > 0) {
-          setPromotions(active);
-          setStorageHomePromotions(active);
-        }
+        setPromotions(active || []);
+        setStorageHomePromotions(active || []);
       }
     } catch (err: any) {
       console.log(err);
@@ -281,6 +280,7 @@ const HomePage: React.FC = () => {
   };
 
   useIonViewWillEnter(async () => {
+    setBottomNavigationVisible(true);
     // 1. Immediately read all cached assets from storage so UI renders INSTANTLY (0 delay)
     const [storageHeader, storageBanner, storagePromotions, storagePointItems, storageUid, user, userQr] = await Promise.all([
       StorageHeader(),

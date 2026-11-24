@@ -33,6 +33,7 @@ import {
 } from "ionicons/icons";
 import ProfileCard from "../../components/ProfileCard/ProfileCard";
 import "./ProfilePage.css";
+import { setBottomNavigationVisible } from "../../components/KeyboardFabController";
 import { useState } from "react";
 import useStorage from "../../hooks/useStorage";
 import { IUser } from "../home/HomePage";
@@ -116,6 +117,7 @@ const ProfilePage: React.FC = () => {
   }
 
   useIonViewWillEnter(async () => {
+    setBottomNavigationVisible(true);
     const user = await StorageUserData()
     // const banner = await StorageHomeBanner()
     const token = await StorageAccessToken()
@@ -138,8 +140,15 @@ const ProfilePage: React.FC = () => {
   return (
     <IonPage>
       <IonHeader className="ion-header">
-        <IonRow class="ion-page-header ion-justify-content-center ion-align-items-start" style={headerSrc ? { backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` } : undefined}>
-          <IonText className="ion-text-uppercase ion-font-bold ion-text-2xl ion-margin-horizontal ion-mt-10 ion-text-light">
+        <IonRow
+          class="ion-page-header ion-justify-content-center ion-align-items-start"
+          style={{
+            ...(headerSrc ? { backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` } : {}),
+            height: "calc(180px + env(safe-area-inset-top, 0px))",
+            paddingTop: "calc(env(safe-area-inset-top, 20px) + 8px)",
+          }}
+        >
+          <IonText className="ion-text-uppercase ion-font-bold ion-text-2xl ion-margin-horizontal ion-text-light">
             profile menu
           </IonText>
         </IonRow>
@@ -147,12 +156,10 @@ const ProfilePage: React.FC = () => {
       </IonHeader>
       <IonContent>
         <IonList
-          className="ion-mt-24 ion-margin-horizontal"
+          className="ion-profile-menu-list ion-margin-horizontal"
           lines="none"
           mode="ios"
         >
-          {/* <IonItem></IonItem> */}
-          <div className="ion-mt-16"></div>
           <IonItem
             className="ion-margin-vertical ion-item-link ion-rounded-lg"
             routerLink="/profile/point-history"

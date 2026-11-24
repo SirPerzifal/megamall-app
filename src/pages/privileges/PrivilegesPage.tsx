@@ -32,6 +32,7 @@ import { useRef, useState } from "react";
 import "./PrivilegesPage.css";
 import useStorage from "../../hooks/useStorage";
 import { postRequest } from "../../service/axios-api";
+import { setBottomNavigationVisible } from "../../components/KeyboardFabController";
 
 const DEFAULT_PRIVILEGES_CATEGORIES = ["Semua", "Fashion", "F&B", "Beauty", "Lifestyle", "Kids"];
 
@@ -187,6 +188,7 @@ const PrivilegesPage: React.FC = () => {
   }
 
   useIonViewWillEnter(async () => {
+    setBottomNavigationVisible(true);
     const token = await StorageAccessToken()
     const storagePrivileges = await StoragePrivileges()
     const storagePrivilegesCategories = await StoragePrivilegesCategories()
@@ -271,8 +273,8 @@ const PrivilegesPage: React.FC = () => {
               <IonButton
                 className="ion-w-full"
                 color="none"
-                id="open-modal"
                 expand="block"
+                onClick={() => modal.current?.present()}
               >
                 <IonIcon
                   icon={optionsOutline}
@@ -300,7 +302,6 @@ const PrivilegesPage: React.FC = () => {
 
         <IonModal
           ref={modal}
-          trigger="open-modal"
           initialBreakpoint={0.4}
           breakpoints={[0, 0.4, 0.7]}
           handleBehavior="cycle"

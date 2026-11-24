@@ -145,9 +145,13 @@ const PromotionsPage: React.FC = () => {
   useIonViewWillEnter(async () => {
     setCategoryFilter("all");
     setUserInput("");
+    const storageHeader = await StorageHeader();
+    if (storageHeader) {
+      setHeaderSrc(storageHeader);
+    }
+
     const storagePromotions = await StorageAllPromotions()
     const homePromotions = await StorageHomePromotions(false)
-    const storageHeader = await StorageHeader()
 
     const token = await StorageAccessToken()
 
@@ -159,8 +163,6 @@ const PromotionsPage: React.FC = () => {
       setIsPromotionsLoading(true)
     }
 
-    await getPromotions(token)
-
     const cachedCategories = await StorageCategories();
     if (cachedCategories && Array.isArray(cachedCategories) && cachedCategories.length > 0) {
       const names = cachedCategories.map((item: any) => item.name).filter(Boolean);
@@ -169,12 +171,10 @@ const PromotionsPage: React.FC = () => {
         ...names.filter((n: string) => n.toLowerCase() !== "all" && n.toLowerCase() !== "semua"),
       ]);
     }
-    getCategories(token);
 
-    if (storageHeader) {
-      setHeaderSrc(storageHeader);
-    }
     getHeaderSrc(token);
+    getCategories(token);
+    await getPromotions(token);
   });
 
   const handleInputChange = (e: SearchbarCustomEvent) => {
@@ -206,21 +206,35 @@ const PromotionsPage: React.FC = () => {
 
   return (
     <IonPage>
-      <IonHeader className="">
-        <IonGrid style={{ paddingTop: "40px", ...(headerSrc ? { backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` } : {}) }} className="ion-page-header-xs">
+      <IonHeader className="ion-header">
+        <IonRow
+          className="ion-page-header-sm ion-justify-content-center ion-align-items-center ion-position-relative"
+          style={headerSrc ? { backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` } : undefined}
+        >
           <IonBackButton
             color="light"
-            className="ion-position-absolute ion-mx-3"
+            defaultHref="/home"
+            className="ion-position-absolute"
+            style={{
+              left: "12px",
+              top: "calc(env(safe-area-inset-top, 20px) + 8px)",
+              zIndex: 10,
+            }}
             text=""
           />
-          <IonRow className="ion-justify-content-center ion-align-items-center">
-            <h1 style={{ margin: "0", lineHeight: 1 }} className="ion-text-light">
-              <IonText className="ion-text-uppercase ion-text-3xl ion-font-semibold">
-                promotions
-              </IonText>
-            </h1>
-          </IonRow>
-        </IonGrid>
+          <h1
+            style={{
+              margin: 0,
+              paddingTop: "calc(env(safe-area-inset-top, 20px) + 8px)",
+              lineHeight: 1,
+            }}
+            className="ion-text-light ion-text-center"
+          >
+            <IonText className="ion-text-uppercase ion-text-3xl ion-font-semibold">
+              promotions
+            </IonText>
+          </h1>
+        </IonRow>
         <IonRow className="ion-bg-light ion-w-full">
           <IonRow className="ion-bg-searchbar ion-w-full ion-margin ion-rounded-xl ion-align-items-center">
             <IonCol size="9.5">
@@ -238,8 +252,8 @@ const PromotionsPage: React.FC = () => {
               <IonButton
                 className="ion-w-full"
                 color="none"
-                id="open-modal"
                 expand="block"
+                onClick={() => modal.current?.present()}
               >
                 <IonIcon
                   icon={optionsOutline}
@@ -266,7 +280,6 @@ const PromotionsPage: React.FC = () => {
 
         <IonModal
           ref={modal}
-          trigger="open-modal"
           initialBreakpoint={0.4}
           breakpoints={[0, 0.4, 0.7]}
           handleBehavior="cycle"

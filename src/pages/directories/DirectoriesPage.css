@@ -1,6 +1,93 @@
 .ion-categories-item {
   --padding-start: 0;
   --inner-padding-end: 0;
+  --background: transparent;
+  --background-hover: transparent;
+  --background-activated: transparent;
+  --background-focused: transparent;
+  border-radius: 14px;
+}
+
+.category-fallback-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 20px;
+  min-height: 110px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #184e2e 0%, #2b7a4b 55%, #358246 100%);
+  box-shadow: 0 4px 12px rgba(53, 130, 70, 0.2);
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.category-fallback-card::after {
+  content: "";
+  position: absolute;
+  top: -30px;
+  right: -30px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0) 70%);
+  pointer-events: none;
+}
+
+.category-fallback-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  z-index: 1;
+}
+
+.category-fallback-icon-wrap {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  backdrop-filter: blur(4px);
+}
+
+.category-fallback-icon {
+  font-size: 28px;
+  color: #ffffff;
+}
+
+.category-fallback-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.category-fallback-title {
+  font-size: 18px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0 0 4px 0;
+  color: #ffffff;
+}
+
+.category-fallback-subtitle {
+  font-size: 12px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.category-fallback-action {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+}
+
+.category-fallback-arrow {
+  font-size: 22px;
+  color: rgba(255, 255, 255, 0.9);
 }
 
 ion-item .ion-item-detail{

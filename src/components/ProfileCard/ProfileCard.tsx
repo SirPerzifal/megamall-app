@@ -134,7 +134,7 @@ const ProfileCard: React.FC<ProfileCardProps> = ({ page, user, isLoading }) => {
   });
 
   return (
-    <IonCard className="ion-membership-card">
+    <IonCard className={`ion-membership-card ${page ? `ion-${page}-membership-card` : ""}`}>
       <IonRow className="ion-align-items-center">
         <IonCol size="3" className="ion-text-center" onClick={handleProfileimage}>
           {(imageSrc !== '' && imageSrc !== undefined) || user.image ? (

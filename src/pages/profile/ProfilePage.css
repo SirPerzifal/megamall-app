@@ -34,6 +34,14 @@ ion-backdrop {
   border-radius: 10px;
 }
 
+.ion-profile-membership-card {
+  top: calc(env(safe-area-inset-top, 20px) + 52px) !important;
+}
+
+.ion-profile-menu-list {
+  margin-top: 95px !important;
+}
+
 /* .item-detail-icon {
   border: 1px solid blue !important;
 } */

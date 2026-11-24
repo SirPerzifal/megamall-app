@@ -1,62 +1,104 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useIonRouter } from "@ionic/react";
 import { Keyboard } from "@capacitor/keyboard";
 
-/** Routes where the center QR FAB must never appear */
-const HIDDEN_FAB_ROOTS = new Set([
-  "login",
-  "signup",
-  "forget-password",
-  "point",
+/** Main tab routes where the bottom navigation (tab bar + center QR FAB) must be visible */
+const MAIN_TAB_PATHS = new Set([
+  "/home",
+  "/privileges",
+  "/directories",
+  "/profile",
 ]);
 
-const setFabVisible = (visible: boolean) => {
+export const isMainTabRoute = (pathname?: string): boolean => {
+  if (!pathname) return false;
+  const clean = pathname.split("?")[0].replace(/\/$/, "");
+  return MAIN_TAB_PATHS.has(clean);
+};
+
+export const setBottomNavigationVisible = (visible: boolean) => {
   const display = visible ? "flex" : "none";
-  const fabElements = document.getElementsByTagName(
-    "ion-fab-button"
+
+  const tabBars = document.getElementsByTagName(
+    "ion-tab-bar"
   ) as HTMLCollectionOf<HTMLElement>;
-  for (let i = 0; i < fabElements.length; i++) {
-    fabElements[i].style.display = display;
+  for (let i = 0; i < tabBars.length; i++) {
+    tabBars[i].style.display = display;
   }
+
   const fabs = document.getElementsByTagName(
     "ion-fab"
   ) as HTMLCollectionOf<HTMLElement>;
   for (let i = 0; i < fabs.length; i++) {
     fabs[i].style.display = visible ? "" : "none";
   }
+
+  const fabButtons = document.getElementsByTagName(
+    "ion-fab-button"
+  ) as HTMLCollectionOf<HTMLElement>;
+  for (let i = 0; i < fabButtons.length; i++) {
+    fabButtons[i].style.display = visible ? "flex" : "none";
+  }
 };
 
-const pathRoot = (pathname?: string) =>
-  pathname?.split("/").filter(Boolean)[0] || "";
-
 /**
- * Owns keyboard ↔ QR fab visibility. Must render under IonReactRouter.
- * Auth routes always keep FAB hidden (including after keyboard dismiss).
+ * Owns bottom navigation (ion-tab-bar + QR fab) visibility across all navigation events.
+ * Must render under IonReactRouter.
+ * - Main tab routes (/home, /privileges, /directories, /profile) always show bottom navigation.
+ * - Sub-routes / detail pages / auth routes hide bottom navigation.
+ * - Native keyboard dismiss/show hides the floating FAB to prevent input obstruction.
  */
 const KeyboardFabController: React.FC = () => {
   const location = useIonRouter();
   const pathname = location?.routeInfo?.pathname;
+  const isKeyboardOpenRef = useRef(false);
 
   useEffect(() => {
-    const root = () => pathRoot(pathname);
-    const syncForRoute = () => {
-      setFabVisible(!HIDDEN_FAB_ROOTS.has(root()));
-    };
+    const isMain = isMainTabRoute(pathname);
 
-    // Immediate sync on every navigation (logout → login included)
-    syncForRoute();
+    if (isMain) {
+      if (!isKeyboardOpenRef.current) {
+        setBottomNavigationVisible(true);
+      } else {
+        // While keyboard is open on a main tab, keep tab bar but hide floating FAB
+        const tabBars = document.getElementsByTagName(
+          "ion-tab-bar"
+        ) as HTMLCollectionOf<HTMLElement>;
+        for (let i = 0; i < tabBars.length; i++) {
+          tabBars[i].style.display = "flex";
+        }
+        const fabs = document.getElementsByTagName(
+          "ion-fab"
+        ) as HTMLCollectionOf<HTMLElement>;
+        for (let i = 0; i < fabs.length; i++) {
+          fabs[i].style.display = "none";
+        }
+      }
+    } else {
+      setBottomNavigationVisible(false);
+    }
+  }, [pathname]);
 
+  useEffect(() => {
     let showHandle: { remove: () => Promise<void> } | undefined;
     let hideHandle: { remove: () => Promise<void> } | undefined;
 
     const setup = async () => {
       try {
         showHandle = await Keyboard.addListener("keyboardWillShow", () => {
-          setFabVisible(false);
+          isKeyboardOpenRef.current = true;
+          const fabs = document.getElementsByTagName(
+            "ion-fab"
+          ) as HTMLCollectionOf<HTMLElement>;
+          for (let i = 0; i < fabs.length; i++) {
+            fabs[i].style.display = "none";
+          }
         });
         hideHandle = await Keyboard.addListener("keyboardWillHide", () => {
-          // Restore only if this route is allowed to show the FAB
-          syncForRoute();
+          isKeyboardOpenRef.current = false;
+          if (isMainTabRoute(location?.routeInfo?.pathname)) {
+            setBottomNavigationVisible(true);
+          }
         });
       } catch {
         // Keyboard plugin is native-only (web/tests)
@@ -69,7 +111,7 @@ const KeyboardFabController: React.FC = () => {
       showHandle?.remove();
       hideHandle?.remove();
     };
-  }, [pathname]);
+  }, [location]);
 
   return null;
 };

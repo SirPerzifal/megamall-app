@@ -132,6 +132,11 @@ const ProfileInfoPage: React.FC = () => {
         const storageUid = await StorageUser()
         const storageHeader = await StorageHeader()
 
+        if (storageHeader) {
+            setHeaderSrc(storageHeader)
+        }
+        getHeaderSrc(token)
+
         if (user === null) {
             setIsLoading(true)
             await getUser(token, storageUid)
@@ -241,16 +246,28 @@ const ProfileInfoPage: React.FC = () => {
     return (
         <IonPage>
             <IonHeader className="ion-header">
-                <IonRow class="ion-page-header-sm ion-justify-content-center ion-align-items-center" style={headerSrc ? { backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` } : undefined}>
+                <IonRow
+                    class="ion-page-header-sm ion-justify-content-center ion-align-items-start"
+                    style={{
+                        ...(headerSrc ? { backgroundImage: `url(data:image/jpeg;base64,${headerSrc})` } : {}),
+                        paddingTop: "calc(env(safe-area-inset-top, 20px) + 8px)",
+                        position: "relative",
+                    }}
+                >
                     <IonBackButton
                         color="light"
-                        className="ion-position-absolute ion-margin-horizontal ion-mt-2"
+                        defaultHref="/profile"
+                        className="ion-position-absolute"
                         text=""
-                        style={{ left: "-30px", float: "left" }}
+                        style={{
+                            left: "8px",
+                            top: "calc(env(safe-area-inset-top, 20px) + 4px)",
+                            zIndex: 10,
+                        }}
                     />
 
                     <h1
-                        className="ion-text-3xl ion-text-uppercase ion-font-semibold ion-text-light"
+                        className="ion-text-3xl ion-text-uppercase ion-font-semibold ion-text-light ion-m-0"
                     >
                         <IonText>My Profile</IonText>
                     </h1>
