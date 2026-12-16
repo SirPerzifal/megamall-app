@@ -30,6 +30,7 @@ import {
   gift,
   logOut,
   person,
+  trashOutline,
 } from "ionicons/icons";
 import ProfileCard from "../../components/ProfileCard/ProfileCard";
 import "./ProfilePage.css";
@@ -37,7 +38,7 @@ import { setBottomNavigationVisible } from "../../components/KeyboardFabControll
 import { useState } from "react";
 import useStorage from "../../hooks/useStorage";
 import { IUser } from "../home/HomePage";
-import { postRequest } from "../../service/axios-api";
+import { postRequest, WEB_BASE_URL } from "../../service/axios-api";
 import { useAuth } from "../../hooks/useAuth";
 
 const ProfilePage: React.FC = () => {
@@ -97,6 +98,18 @@ const ProfilePage: React.FC = () => {
       setIsLoading(false)
     }
   }
+
+  const handleDeleteAccount = async () => {
+    const [token, uid] = await Promise.all([
+      StorageAccessToken(),
+      StorageUser(),
+    ]);
+    const params = new URLSearchParams();
+    if (uid) params.set("uid", String(uid));
+    if (token) params.set("access_token", String(token));
+    const url = `${WEB_BASE_URL}/delete-account?${params.toString()}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
 
   const getUser = async (token: string, uid: number) => {
     if (token != '' && uid != null) {
@@ -245,6 +258,24 @@ const ProfilePage: React.FC = () => {
               </IonText>
             </IonRow>
           </IonItem> */}
+
+          <IonItem
+            className="ion-margin-vertical ion-item-link ion-rounded-lg"
+            button
+            detail={false}
+            onClick={handleDeleteAccount}
+          >
+            <IonRow className="ion-align-items-center ion-gap-3">
+              <IonIcon
+                icon={trashOutline}
+                className="ion-icon ion-font-bold"
+                style={{ fontSize: "24px", color: "#dc2626" }}
+              />
+              <IonText className="ion-text-uppercase ion-font-medium" style={{ color: "#dc2626" }}>
+                delete account
+              </IonText>
+            </IonRow>
+          </IonItem>
 
           <IonItem
             className="ion-margin-vertical ion-item-link ion-rounded-lg"
