@@ -1,9 +1,11 @@
 import axios from 'axios';
 import AccessToken from '../hooks/useAccessToken';
 
+export const WEB_BASE_URL = 'https://megamall.sgeede.com';
+
 const axiosClient = axios.create({
     // baseURL: 'http://192.168.1.102:8069/api/v1',
-    baseURL: 'https://megamall.sgeede.com/api/v1',
+    baseURL: `${WEB_BASE_URL}/api/v1`,
     headers: {
         'Content-Type': 'application/json'
     },
